@@ -266,3 +266,11 @@ C2l delivery receipt: source CI45534713885 passed; canonical reference checks0er
 - Append2immutable sources/1registered page/2relations, preserving history. Canonical delivery/remote CI are separate gates. Group1 remains in progress.
 
 C2m delivery receipt: source PR-merge CI46560097639 passed for head0ce1404; mechanical checks0errors (166Markdown/1057relative links/634pinned citations), registry173/28/181 preserved. Draft Standards0/Spec0; final receipt-only delta reviewed separately before publication/import.
+
+## [2026-12-01] ingest | C2n native general change/refilter
+
+- User approved A; source 049a3f9a5c46690df862d30a016bc426c4f5e2f3, base 09a51ab6fc8a128b2d22142d47993d53fa1b70cd, input knowledge 1d4f981133916f761711983c54ef1b1fe392136e. [Spec](specs/hegemony-general-change-refilter.md)/[contract](engine/general-change-refilter.md)/[checkpoint](reviews/2026-12-01-hegemony-m135c2n-general-change-refilter.md) distinguish actual owners/sink from package/inventory/interruption fixtures.
+-80new cases; focused277/4/full3353/119/typecheck/build; lint42priorwarnings; exact source reviews0/0 at 3fb1b5e7dfbe2ce3641283fe7cddf57501961256. HIGH12processes/41complete steps, UNKNOWN/FTS/callback limits and matching dual-graph hashes retained.
+- Append4immutable sources/1page/4relations preserving history. Canonical review/delivery and PR-merge CI are separate receipts. Group1 remains in progress.
+
+C2n delivery receipt: source PR-merge CI46580799164 passed for head049a3f9; mechanical checks0errors (169Markdown/1083relative links/642pinned citations), registry175/29/183 preserved. Draft reviews0/0; receipt-only final delta reviewed separately before publication/import.

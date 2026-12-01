@@ -32,3 +32,7 @@ Remaining startup/battle/phase codecs, aggregate Room/configuration/root decodin
 ## Later native preshow slice
 
 [C2m](general-preshow.md) implements actual preshow/private notices in an explicitly initialized internal profile. Earlier fixture statements retain their revision scope; remaining lifecycle package adapters, Room bootstrap/public-v3 and release acceptance stay open.
+
+## Later native change/refilter slice
+
+[C2n](general-change-refilter.md) composes actual change/gender and initial/final refilter with the real reveal/preshow owners. Earlier fixture claims remain scoped to their revisions. Skill/log/package authorities, existing Room bootstrap/public-v3 and release gates remain separate.

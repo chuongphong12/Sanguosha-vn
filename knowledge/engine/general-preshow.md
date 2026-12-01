@@ -23,3 +23,7 @@ The owner continuation contains exactly target/head/enabled/stage/snapshot. Requ
 Three interruption reasons are injected at cooperative boundaries before/after notice commits; they exercise actual decoder/unwind and preserve prior work, without claiming native package skills threw those interruptions. Existing legacy reveal suite remains unchanged and passes; no legacy runtime/profile registration is modified. Baseline56/1; focused231/4; full3273/118/typecheck/build passed, lint0errors/42priorwarnings. Source Standards0/Spec0 at tree 265427c5cb56493972682317a22cace152db9516; independent runs49/1 and231/4. Graph HIGH/UNKNOWN/FTS limits remain explicit in the checkpoint.
 
 Next: implement remaining change/skills/notify/filter and lord/hide owners, remaining startup/battle/phase codecs, aggregate Room/configuration/root decoder and public match-v3/full-match/release gates. Group1 remains in progress, one shared Proceeding bridge is retained, PR33 stays draft.
+
+## Later native change/refilter slice
+
+[C2n](general-change-refilter.md) composes actual change/gender and initial/final refilter with the real reveal/preshow owners. Earlier fixture claims remain scoped to their revisions. Skill/log/package authorities, existing Room bootstrap/public-v3 and release gates remain separate.

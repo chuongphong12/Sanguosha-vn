@@ -137,3 +137,7 @@ The [movement save codec](../engine/movement-save.md) validates actual physical 
 ## C2m progress
 
 [Approved preshow A](../specs/hegemony-general-preshow.md) now has a [real preshow/private sink recovery slice](../engine/general-preshow.md). Other lifecycle child implementations, existing Room bootstrap, complete codecs/Room/public-v3/full-match/release gates remain pending.
+
+## C2n progress
+
+[Approved change/refilter A](../specs/hegemony-general-change-refilter.md) now has [actual owners/private sink recovery](../engine/general-change-refilter.md). Remaining skill/log/lord/hide handlers, complete codecs/Room/public-v3/full-match/release gates remain open.

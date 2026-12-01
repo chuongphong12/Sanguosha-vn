@@ -87,3 +87,5 @@ Original game paths and blob identities are recorded in the [migration manifest]
 - [2026-11-25 actual general reveal owner recovery](2026-11-25-hegemony-m135c2l-show-general-save.md):56 new tests; actual identity/reveal lifecycle and composed question owners, with explicit mapped-child fixtures and remaining Group1 gates.
 
 - [2026-12-01 native preshow/private notice recovery](2026-12-01-hegemony-m135c2m-general-preshow.md):49new cases; real ledger/sink and composed reveal owners, with explicit remaining fixture and injected-interruption limits.
+
+- [2026-12-01 native general change/refilter recovery](2026-12-01-hegemony-m135c2n-general-change-refilter.md):80new cases; actual gender/Bianhua/initial-final filter/sink; explicit package/inventory/interruption fixture limits and HIGH graph evidence.
