@@ -96,3 +96,5 @@ M1.3.5c.2k appends immutable implementation/test sources for [general-show quest
 C2l appends immutable implementation/test sources for [actual general reveal recovery](../engine/show-general-save.md); mapped package/presentation and full profile/Room acceptance remain separate.
 
 C2m adds immutable implementation/test sources for [native preshow/private recovery](../engine/general-preshow.md). New internal profiles require explicit ledger/metadata initialization; other lifecycle and complete Room acceptance remain separate.
+
+C2n registers three implementation modules and tests for [native change/refilter recovery](../engine/general-change-refilter.md). Explicit profile metadata/pure package policies and complete Room acceptance remain separate.

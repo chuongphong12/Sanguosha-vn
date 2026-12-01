@@ -2105,6 +2105,54 @@
       "checked_on": "2026-12-01",
       "author": null,
       "business_owner": null
+    },
+    {
+      "id": "web.m135c2n.change.049a3f9",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "049a3f9a5c46690df862d30a016bc426c4f5e2f3",
+      "path": "src/game/hegemony/general-change.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/049a3f9a5c46690df862d30a016bc426c4f5e2f3/src/game/hegemony/general-change.ts",
+      "locator": "Native property/gender/Bianhua branches and initial-refilter owner with recovery",
+      "checked_on": "2026-12-01",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.m135c2n.refilter.049a3f9",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "049a3f9a5c46690df862d30a016bc426c4f5e2f3",
+      "path": "src/game/hegemony/general-refilter.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/049a3f9a5c46690df862d30a016bc426c4f5e2f3/src/game/hegemony/general-refilter.ts",
+      "locator": "In-place reset/bounded filter/current packet and saved snapshot owner",
+      "checked_on": "2026-12-01",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.m135c2n.notices.049a3f9",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "049a3f9a5c46690df862d30a016bc426c4f5e2f3",
+      "path": "src/game/hegemony/general-lifecycle-notices.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/049a3f9a5c46690df862d30a016bc426c4f5e2f3/src/game/hegemony/general-lifecycle-notices.ts",
+      "locator": "Closed recipient-bound lifecycle notices, real sink/view and codecs",
+      "checked_on": "2026-12-01",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.m135c2n.tests.049a3f9",
+      "kind": "test_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "049a3f9a5c46690df862d30a016bc426c4f5e2f3",
+      "path": "tests/hegemony/general-change-refilter.test.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/049a3f9a5c46690df862d30a016bc426c4f5e2f3/tests/hegemony/general-change-refilter.test.ts",
+      "locator": "80change/refilter/composed-owner cases; explicit package/inventory/interruption fixtures",
+      "checked_on": "2026-12-01",
+      "author": null,
+      "business_owner": null
     }
   ],
   "pages": [
@@ -2635,6 +2683,22 @@
       "source_ids": [
         "web.m135c2m.handler.0ce1404",
         "web.m135c2m.tests.0ce1404"
+      ]
+    },
+    {
+      "path": "engine/general-change-refilter.md",
+      "status": "supported",
+      "reviewed_on": "2026-12-01",
+      "review_scope": "Actual internal change/refilter recovery; package/skill/log/Room/profile/publicv3 gates remain",
+      "applies_to": {
+        "game_commit": "049a3f9a5c46690df862d30a016bc426c4f5e2f3",
+        "native_commit": "ce4e62b31c4d1a65de79188be11ccdd4f0ac6f9f"
+      },
+      "source_ids": [
+        "web.m135c2n.change.049a3f9",
+        "web.m135c2n.refilter.049a3f9",
+        "web.m135c2n.notices.049a3f9",
+        "web.m135c2n.tests.049a3f9"
       ]
     }
   ],
@@ -4286,6 +4350,42 @@
         "web.m135c2m.tests.0ce1404"
       ],
       "scope": "Actual preshow/private notices in internal profile; remaining lifecycle/Room/profile/publicv3 pending"
+    },
+    {
+      "subject": "page:engine/general-change-refilter.md",
+      "predicate": "derived_from",
+      "object": "source:web.m135c2n.change.049a3f9",
+      "evidence": [
+        "web.m135c2n.change.049a3f9"
+      ],
+      "scope": "Actual internal change/refilter recovery; package/skill/log/Room/profile/publicv3 gates remain"
+    },
+    {
+      "subject": "page:engine/general-change-refilter.md",
+      "predicate": "derived_from",
+      "object": "source:web.m135c2n.refilter.049a3f9",
+      "evidence": [
+        "web.m135c2n.refilter.049a3f9"
+      ],
+      "scope": "Actual internal change/refilter recovery; package/skill/log/Room/profile/publicv3 gates remain"
+    },
+    {
+      "subject": "page:engine/general-change-refilter.md",
+      "predicate": "derived_from",
+      "object": "source:web.m135c2n.notices.049a3f9",
+      "evidence": [
+        "web.m135c2n.notices.049a3f9"
+      ],
+      "scope": "Actual internal change/refilter recovery; package/skill/log/Room/profile/publicv3 gates remain"
+    },
+    {
+      "subject": "page:engine/general-change-refilter.md",
+      "predicate": "derived_from",
+      "object": "source:web.m135c2n.tests.049a3f9",
+      "evidence": [
+        "web.m135c2n.tests.049a3f9"
+      ],
+      "scope": "Actual internal change/refilter recovery; package/skill/log/Room/profile/publicv3 gates remain"
     }
   ]
 }
