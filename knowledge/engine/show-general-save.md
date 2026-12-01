@@ -28,3 +28,7 @@ Package/presentation preshow/change/skills/notify/filter bodies/codecs and the e
 Baseline204/3; focused260/4; full3224/117/typecheck/build passed; lint0 errors/42 prior warnings. Exact source tree e4168748a98afa34ee846038b8afb2dabf33b1bc passed separate Standards0/Spec0 reviews; independent Spec reran260/4 and Standards56/1. Runtime AST proof preserves runShow/runHide/input/displayed/hide factory and existing run/validate callbacks; complete emitted scheduler is unchanged. Graph UNKNOWN remains unresolved and is supplemented by direct source/import/test evidence, not treated as an all-clear.
 
 Remaining startup/battle/phase codecs, aggregate Room/configuration/root decoding, public match v3, full native matches2–10 and release gates remain open. Keep one shared Proceeding bridge. Group1 is in progress; PR33 stays draft and production remains unchanged.
+
+## Later native preshow slice
+
+[C2m](general-preshow.md) implements actual preshow/private notices in an explicitly initialized internal profile. Earlier fixture statements retain their revision scope; remaining lifecycle package adapters, Room bootstrap/public-v3 and release acceptance stay open.

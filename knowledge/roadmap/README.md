@@ -87,3 +87,7 @@ The [movement save codec](../engine/movement-save.md) validates actual physical 
 ## M1.3.5c.2l progress
 
 [General reveal owner recovery](../engine/show-general-save.md) adds the actual show-general codec and real composed question/reveal ownership. Mapped package/presentation, lord/notice/hide and remaining handlers/Room/public-v3/release acceptance remain open.
+
+## C2m progress
+
+[Approved preshow A](../specs/hegemony-general-preshow.md) now has a [real preshow/private sink recovery slice](../engine/general-preshow.md). Other lifecycle child implementations, existing Room bootstrap, complete codecs/Room/public-v3/full-match/release gates remain pending.

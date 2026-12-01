@@ -137,3 +137,7 @@ The [M1.3.5c.2k contract](ask-general-show-save.md) now composes actual question
 ## Later actual general reveal owner recovery
 
 The [C2l contract](show-general-save.md) adds opt-in actual show-general recovery. Earlier fixture claims retain their pinned revision; the new composed test uses real reveal owners while mapped package/presentation children remain fixtures. Complete profiles/Room/public-v3/release acceptance remains pending.
+
+## Later native preshow slice
+
+[C2m](general-preshow.md) implements actual preshow/private notices in an explicitly initialized internal profile. Earlier fixture statements retain their revision scope; remaining lifecycle package adapters, Room bootstrap/public-v3 and release acceptance stay open.
