@@ -141,3 +141,7 @@ Publication of a knowledge revision does not establish publication of the corres
 ## General reveal owner recovery subset
 
 [M1.3.5c.2l](engine/show-general-save.md) adds actual show-general recovery and composes the real question/reveal owners. Package/presentation child codecs, remaining owners/Room/public-v3 and release gates remain open.
+
+## Native preshow/private notices
+
+[C2m](engine/general-preshow.md) replaces the preshow fixture in a new internal test profile with actual ledger mutation, recipient-only sink/view and save recovery. Other lifecycle adapters, existing Room bootstrap and release gates remain separate.

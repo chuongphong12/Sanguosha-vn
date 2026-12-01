@@ -258,3 +258,11 @@ Independent canonical Standards0/Spec0 reviewed the15-file draft at treeea7e3076
 - Appended2immutable sources/1page/2relations; prior identities preserved. Publication/import/remote CI are separate receipts. Group1 remains in progress.
 
 C2l delivery receipt: source CI45534713885 passed; canonical reference checks0errors (163Markdown/1033relative links/630pinned citations), registry171/27/179 preserved. Draft Standards0/Spec0; receipt-only final delta is reviewed separately before publication/import.
+
+## [2026-12-01] ingest | C2m native preshow/private notice recovery
+
+- User approved A; source 0ce1404f4648c752498beeaca00fc88926a663eb, base c5981119efc91e613797501cfd8b6265ce08c001, input knowledge 6c8af02c84bb3325ee84c4a74a3cff71db0b1e0e. [Spec](specs/hegemony-general-preshow.md)/[contract](engine/general-preshow.md)/[checkpoint](reviews/2026-12-01-hegemony-m135c2m-general-preshow.md) distinguish actual preshow/sink/owners from remaining package fixtures.
+-49new cases; focused231/4/full3273/118/typecheck/build; lint42priorwarnings; exact source reviews0/0. HIGH graph evidence, UNKNOWN factory/FTS limitations and all22new-module steps retained.
+- Append2immutable sources/1registered page/2relations, preserving history. Canonical delivery/remote CI are separate gates. Group1 remains in progress.
+
+C2m delivery receipt: source PR-merge CI46560097639 passed for head0ce1404; mechanical checks0errors (166Markdown/1057relative links/634pinned citations), registry173/28/181 preserved. Draft Standards0/Spec0; final receipt-only delta reviewed separately before publication/import.

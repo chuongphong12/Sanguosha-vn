@@ -94,3 +94,5 @@ M1.3.5c.2j appends immutable implementation/test sources for [opt-in RoundStart 
 M1.3.5c.2k appends immutable implementation/test sources for [general-show question recovery](../engine/ask-general-show-save.md); actual show/lord/notification and full profile/Room acceptance remain separate.
 
 C2l appends immutable implementation/test sources for [actual general reveal recovery](../engine/show-general-save.md); mapped package/presentation and full profile/Room acceptance remain separate.
+
+C2m adds immutable implementation/test sources for [native preshow/private recovery](../engine/general-preshow.md). New internal profiles require explicit ledger/metadata initialization; other lifecycle and complete Room acceptance remain separate.
