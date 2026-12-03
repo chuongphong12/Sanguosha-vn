@@ -278,3 +278,7 @@ C2n delivery receipt: source PR-merge CI46580799164 passed for head049a3f9; mech
 ## [2026-12-03] Internal lifecycle activity
 
 Recorded slot visibility and reveal activity, including the recovery binding and validation limits. [Contract](engine/general-lifecycle-activity.md).
+
+## [2026-12-03] Room inventory restore
+
+Added wrapper and RNG validation to v2 restore and verified saved-format compatibility. [Checkpoint](reviews/2026-12-03-match-room-inventory-restore.md).
