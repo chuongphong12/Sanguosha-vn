@@ -3,7 +3,9 @@ import { drawingSetup } from "./drawing-support";
 import { createGeneralRefilterOperation } from "../../src/game/hegemony/general-refilter";
 import {
   createGeneralLifecycleNoticeOperation,
+  createGeneralActivityAdapters,
   generalLifecycleView,
+  validateLifecycleNoticeChild,
   type GeneralLifecycleNotice,
 } from "../../src/game/hegemony/general-lifecycle-notices";
 import {
@@ -890,14 +892,29 @@ describe("general lifecycle refilter", () => {
           name: "general-change",
           data: { target, head, name },
         }),
-        skills: () => ({ name: "fixture-package", data: null }),
-        notify: () => ({ name: "fixture-package", data: null }),
+        ...createGeneralActivityAdapters(f.game.seatOrder),
         filter: (target) => ({ name: "general-refilter", data: { target } }),
         saveShow: {
           validateChild: (c, op) => {
             if (c.stage === "skills" || c.stage === "notified") {
-              if (op.name !== "fixture-package" || op.data !== null)
-                throw Error("Wrong fixture mapping");
+              const expected: GeneralLifecycleNotice =
+                c.stage === "skills"
+                  ? {
+                      kind: "skill-status",
+                      target: c.target,
+                      head: c.head,
+                      shown: true,
+                      recipients: ["a", "b", "c"],
+                    }
+                  : {
+                      kind: "reveal-activity",
+                      target: c.target,
+                      head: c.head,
+                      shown: true,
+                      logged: c.sendLog,
+                      recipients: ["a", "b", "c"],
+                    };
+              validateLifecycleNoticeChild(f.game, op, expected);
               return;
             }
             const d = op.data;
@@ -932,16 +949,6 @@ describe("general lifecycle refilter", () => {
           },
         },
       }),
-      {
-        name: "fixture-package",
-        validateSave: (_g, frame) => {
-          if (frame.continuation !== null) throw Error("Invalid fixture");
-        },
-        validateResult: (_g, r) => {
-          if (r.value !== null) throw Error("Invalid fixture result");
-        },
-        run: () => ({ kind: "return", value: null }),
-      },
     );
     expect(
       dispatchTriggerEvent(
@@ -972,6 +979,42 @@ describe("general lifecycle refilter", () => {
       deputy: "a-deputy",
     });
     expect(f.game.playerGenders.a).toBe("male");
+    expect(
+      generalLifecycleView(f.game, "b").filter(
+        (n) => n.kind === "skill-status" || n.kind === "reveal-activity",
+      ),
+    ).toEqual([
+      {
+        kind: "skill-status",
+        target: "a",
+        head: true,
+        shown: true,
+        recipients: ["a", "b", "c"],
+      },
+      {
+        kind: "reveal-activity",
+        target: "a",
+        head: true,
+        shown: true,
+        logged: false,
+        recipients: ["a", "b", "c"],
+      },
+      {
+        kind: "skill-status",
+        target: "a",
+        head: false,
+        shown: true,
+        recipients: ["a", "b", "c"],
+      },
+      {
+        kind: "reveal-activity",
+        target: "a",
+        head: false,
+        shown: true,
+        logged: false,
+        recipients: ["a", "b", "c"],
+      },
+    ]);
     expect(f.calls.select).toBe(4);
     expect(f.game.generalPreshowNotices).toHaveLength(4);
     expect(

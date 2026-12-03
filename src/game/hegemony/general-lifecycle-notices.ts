@@ -8,6 +8,13 @@ export type GeneralLifecycleNotice = RecipientNotice &
   (
     | { kind: "general-property"; head: boolean; name: string }
     | { kind: "gender"; gender: GeneralGender }
+    | { kind: "skill-status"; head: boolean; shown: boolean }
+    | {
+        kind: "reveal-activity";
+        head: boolean;
+        shown: boolean;
+        logged: boolean;
+      }
     | { kind: "reset-card"; id: number; place: "hand" | "equip" }
     | {
         kind: "update-card";
@@ -95,6 +102,32 @@ export function readGeneralLifecycleNotice(
   } else if (value.kind === "gender" && Object.keys(value).length === 4) {
     payload = { kind: "gender", target, gender: lifecycleGender(value.gender) };
   } else if (
+    typeof value.head === "boolean" &&
+    typeof value.shown === "boolean" &&
+    value.kind === "skill-status" &&
+    Object.keys(value).length === 5
+  ) {
+    payload = {
+      kind: "skill-status",
+      target,
+      head: value.head,
+      shown: value.shown,
+    };
+  } else if (
+    typeof value.head === "boolean" &&
+    typeof value.shown === "boolean" &&
+    value.kind === "reveal-activity" &&
+    typeof value.logged === "boolean" &&
+    Object.keys(value).length === 6
+  ) {
+    payload = {
+      kind: "reveal-activity",
+      target,
+      head: value.head,
+      shown: value.shown,
+      logged: value.logged,
+    };
+  } else if (
     (value.kind === "reset-card" || value.kind === "update-card") &&
     typeof value.id === "number" &&
     Number.isSafeInteger(value.id) &&
@@ -135,6 +168,29 @@ export function lifecycleNoticeOperation(
   notice: GeneralLifecycleNotice,
 ): TriggerOperation {
   return { name: "general-lifecycle-notice", data: structuredClone(notice) };
+}
+/** Bind the presentation adapters to the internal profile's fixed roster. */
+export function createGeneralActivityAdapters(seatOrder: readonly string[]) {
+  const recipients = [...seatOrder];
+  return {
+    skills: (target: string, head: boolean, shown: boolean) =>
+      lifecycleNoticeOperation({
+        kind: "skill-status",
+        target,
+        head,
+        shown,
+        recipients,
+      }),
+    notify: (target: string, head: boolean, shown: boolean, sendLog: boolean) =>
+      lifecycleNoticeOperation({
+        kind: "reveal-activity",
+        target,
+        head,
+        shown,
+        logged: sendLog,
+        recipients,
+      }),
+  };
 }
 export function validateLifecycleNoticeChild(
   game: GeneralLifecycleNoticeGame,
