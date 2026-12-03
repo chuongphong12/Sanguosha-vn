@@ -149,3 +149,5 @@ Publication of a knowledge revision does not establish publication of the corres
 ## Native general change/refilter
 
 [C2n](engine/general-change-refilter.md) adds actual gender/Bianhua/property and in-place initial/final hand/equip filtering with private notices/recovery. The new internal profile still leaves skill/log authorities, Room/public-v3 and release gates separate.
+
+The [slot visibility and reveal activity contract](engine/general-lifecycle-activity.md) describes the internal profile notices and recovery binding.

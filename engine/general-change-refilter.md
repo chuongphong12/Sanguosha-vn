@@ -27,3 +27,5 @@ Refilter cursors contain target/packet/stage/index/updates. Persisted reset stag
 Three interruption reasons are injected at cooperative boundaries and preserve prior commits through actual decoder/unwind; no native package skill throw is certified. Baseline105/2; focused277/4; full3353/119/typecheck/build pass, lint0errors/42priorwarnings. Exact source tree 3fb1b5e7dfbe2ce3641283fe7cddf57501961256 passed Standards0/Spec0, independently80/1 and277/4. HIGH/UNKNOWN/FTS graph limits remain in the checkpoint.
 
 Remaining skill/log/lord/hide owners, complete startup/battle/phase codecs, aggregate Room/configuration/root decoding, public match-v3/full native matches and release gates stay open. Keep one shared Proceeding bridge and PR33 draft; no main/production cutover.
+
+The [activity integration](general-lifecycle-activity.md) replaces the placeholder presentation children in the composed profile with recorded slot status and reveal activity.
