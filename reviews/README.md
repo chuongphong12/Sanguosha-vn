@@ -91,3 +91,5 @@ Original game paths and blob identities are recorded in the [migration manifest]
 - [2026-12-01 native general change/refilter recovery](2026-12-01-hegemony-m135c2n-general-change-refilter.md):80new cases; actual gender/Bianhua/initial-final filter/sink; explicit package/inventory/interruption fixture limits and HIGH graph evidence.
 
 - [Slot visibility and reveal activity](2026-12-03-general-lifecycle-activity.md).
+
+- [Room inventory validation on restore](2026-12-03-match-room-inventory-restore.md).

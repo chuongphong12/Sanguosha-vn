@@ -2177,6 +2177,30 @@
       "checked_on": "2026-12-03",
       "author": null,
       "business_owner": null
+    },
+    {
+      "id": "web.room-restore.restore.f40b634",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "f40b6346a79ddc3e9a8537870b8bf44a4d1c629f",
+      "path": "src/game/hegemony/match.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/f40b6346a79ddc3e9a8537870b8bf44a4d1c629f/src/game/hegemony/match.ts",
+      "locator": "Prepared Room restore checks before startup advance",
+      "checked_on": "2026-12-03",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.room-restore.test.f40b634",
+      "kind": "test_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "f40b6346a79ddc3e9a8537870b8bf44a4d1c629f",
+      "path": "tests/hegemony/match.test.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/f40b6346a79ddc3e9a8537870b8bf44a4d1c629f/tests/hegemony/match.test.ts",
+      "locator": "Malformed saves and compatible empty-suit round trip",
+      "checked_on": "2026-12-03",
+      "author": null,
+      "business_owner": null
     }
   ],
   "pages": [
@@ -2737,6 +2761,20 @@
       "source_ids": [
         "web.lifecycle-activity.source.9d2510c",
         "web.lifecycle-activity.test.9d2510c"
+      ]
+    },
+    {
+      "path": "reviews/2026-12-03-match-room-inventory-restore.md",
+      "status": "supported",
+      "reviewed_on": "2026-12-03",
+      "review_scope": "V2 restore checks physical wrappers and pile RNG state",
+      "applies_to": {
+        "game_commit": "f40b6346a79ddc3e9a8537870b8bf44a4d1c629f",
+        "native_commit": "ce4e62b31c4d1a65de79188be11ccdd4f0ac6f9f"
+      },
+      "source_ids": [
+        "web.room-restore.restore.f40b634",
+        "web.room-restore.test.f40b634"
       ]
     }
   ],
@@ -4442,6 +4480,24 @@
         "web.lifecycle-activity.test.9d2510c"
       ],
       "scope": "Internal slot visibility and reveal activity records with scheduler recovery"
+    },
+    {
+      "subject": "page:reviews/2026-12-03-match-room-inventory-restore.md",
+      "predicate": "derived_from",
+      "object": "source:web.room-restore.restore.f40b634",
+      "evidence": [
+        "web.room-restore.restore.f40b634"
+      ],
+      "scope": "V2 restore checks physical wrappers and pile RNG state"
+    },
+    {
+      "subject": "page:reviews/2026-12-03-match-room-inventory-restore.md",
+      "predicate": "derived_from",
+      "object": "source:web.room-restore.test.f40b634",
+      "evidence": [
+        "web.room-restore.test.f40b634"
+      ],
+      "scope": "V2 restore checks physical wrappers and pile RNG state"
     }
   ]
 }
