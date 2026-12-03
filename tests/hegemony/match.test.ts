@@ -941,6 +941,31 @@ describe("internal Quốc Chiến match authority", () => {
       "authority",
     );
   });
+  it.each(["missing wrapper", "extra wrapper", "invalid flags", "invalid RNG"])(
+    "rejects a saved room with %s before resuming",
+    (problem) => {
+      const f = fixture();
+      const ready = chooseAll(f);
+      if (ready.phase !== "room" || !ready.room.wrappedCards)
+        throw Error("Expected prepared Room");
+      const saved = structuredClone(ready);
+      const wrappers = saved.room.wrappedCards!;
+      if (problem === "missing wrapper") delete wrappers[0];
+      if (problem === "extra wrapper") wrappers[1000] = wrappers[0];
+      if (problem === "invalid flags")
+        Object.assign(wrappers[0], { flags: [1] });
+      if (problem === "invalid RNG") saved.room.pileRandom.state = 0x100000000;
+      expect(() => f.module.restore(JSON.stringify(saved))).toThrow();
+      expect(f.module.restore(JSON.stringify(ready))).toEqual(ready);
+    },
+  );
+  it("restores a card with an empty suit accepted by the content catalogue", () => {
+    const f = fixture(2, (rules) => {
+      rules.content.cards[0].face.suit = "";
+    });
+    const ready = chooseAll(f);
+    expect(f.module.restore(JSON.stringify(ready))).toEqual(ready);
+  });
   it("initializes native lord companions without requiring a literal companion pair", () => {
     const f = fixture(2, (rules) => {
       rules.content.companions = [];

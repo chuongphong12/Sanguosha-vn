@@ -400,10 +400,11 @@ export function createHegemonyMatch(options: MatchRules) {
       )
         throw new Error("Invalid match Room/scheduler composition");
       const ids = Object.values(room.cardZones).flatMap((zone) => zone.cards);
+      const random = room.pileRandom;
+      if (random?.algorithm !== "mulberry32-v1")
+        throw new Error("Invalid draw pile RNG");
+      validateMatchDeck(content, { drawPile: ids, randomState: random.state });
       if (
-        ids.length !== content.cards.length ||
-        new Set(ids).size !== ids.length ||
-        ids.some((id) => !content.cards.some((card) => card.id === id)) ||
         room.seatOrder.some(
           (actor) =>
             Object.values(room.cardZones).filter(
@@ -412,6 +413,32 @@ export function createHegemonyMatch(options: MatchRules) {
         )
       )
         throw new Error("Invalid match card inventory");
+      if (
+        !room.wrappedCards ||
+        Array.isArray(room.wrappedCards) ||
+        Object.keys(room.wrappedCards).length !== ids.length
+      )
+        throw new Error("Invalid match card wrappers");
+      for (const id of ids) {
+        const card = room.wrappedCards[id];
+        if (
+          !card ||
+          typeof card.name !== "string" ||
+          !card.name ||
+          typeof card.className !== "string" ||
+          !card.className ||
+          typeof card.suit !== "string" ||
+          !Number.isSafeInteger(card.number) ||
+          typeof card.skillName !== "string" ||
+          typeof card.modified !== "boolean" ||
+          !Array.isArray(card.flags) ||
+          card.flags.some((flag) => typeof flag !== "string") ||
+          !card.tags ||
+          typeof card.tags !== "object" ||
+          Array.isArray(card.tags)
+        )
+          throw new Error("Invalid match card wrapper");
+      }
       room.startupNotices = room.startupNotices.map(matchStartupNotice);
       owner.advance(value);
     }
