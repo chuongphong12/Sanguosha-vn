@@ -274,3 +274,7 @@ C2m delivery receipt: source PR-merge CI46560097639 passed for head0ce1404; mech
 - Append4immutable sources/1page/4relations preserving history. Canonical review/delivery and PR-merge CI are separate receipts. Group1 remains in progress.
 
 C2n delivery receipt: source PR-merge CI46580799164 passed for head049a3f9; mechanical checks0errors (169Markdown/1083relative links/642pinned citations), registry175/29/183 preserved. Draft reviews0/0; receipt-only final delta reviewed separately before publication/import.
+
+## [2026-12-03] Internal lifecycle activity
+
+Recorded slot visibility and reveal activity, including the recovery binding and validation limits. [Contract](engine/general-lifecycle-activity.md).

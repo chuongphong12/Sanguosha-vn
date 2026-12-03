@@ -2153,6 +2153,30 @@
       "checked_on": "2026-12-01",
       "author": null,
       "business_owner": null
+    },
+    {
+      "id": "web.lifecycle-activity.source.9d2510c",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "9d2510c1ec4b6e1270ae261689cb2b4442af9a09",
+      "path": "src/game/hegemony/general-lifecycle-notices.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/9d2510c1ec4b6e1270ae261689cb2b4442af9a09/src/game/hegemony/general-lifecycle-notices.ts",
+      "locator": "Profile adapters, closed notice parser and recipient view",
+      "checked_on": "2026-12-03",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.lifecycle-activity.test.9d2510c",
+      "kind": "test_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "9d2510c1ec4b6e1270ae261689cb2b4442af9a09",
+      "path": "tests/hegemony/general-change-refilter.test.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/9d2510c1ec4b6e1270ae261689cb2b4442af9a09/tests/hegemony/general-change-refilter.test.ts",
+      "locator": "Composed reveal through JSON restore and ordered activity records",
+      "checked_on": "2026-12-03",
+      "author": null,
+      "business_owner": null
     }
   ],
   "pages": [
@@ -2699,6 +2723,20 @@
         "web.m135c2n.refilter.049a3f9",
         "web.m135c2n.notices.049a3f9",
         "web.m135c2n.tests.049a3f9"
+      ]
+    },
+    {
+      "path": "engine/general-lifecycle-activity.md",
+      "status": "supported",
+      "reviewed_on": "2026-12-03",
+      "review_scope": "Internal slot visibility and reveal activity records with scheduler recovery",
+      "applies_to": {
+        "game_commit": "9d2510c1ec4b6e1270ae261689cb2b4442af9a09",
+        "native_commit": "ce4e62b31c4d1a65de79188be11ccdd4f0ac6f9f"
+      },
+      "source_ids": [
+        "web.lifecycle-activity.source.9d2510c",
+        "web.lifecycle-activity.test.9d2510c"
       ]
     }
   ],
@@ -4386,6 +4424,24 @@
         "web.m135c2n.tests.049a3f9"
       ],
       "scope": "Actual internal change/refilter recovery; package/skill/log/Room/profile/publicv3 gates remain"
+    },
+    {
+      "subject": "page:engine/general-lifecycle-activity.md",
+      "predicate": "derived_from",
+      "object": "source:web.lifecycle-activity.source.9d2510c",
+      "evidence": [
+        "web.lifecycle-activity.source.9d2510c"
+      ],
+      "scope": "Internal slot visibility and reveal activity records with scheduler recovery"
+    },
+    {
+      "subject": "page:engine/general-lifecycle-activity.md",
+      "predicate": "derived_from",
+      "object": "source:web.lifecycle-activity.test.9d2510c",
+      "evidence": [
+        "web.lifecycle-activity.test.9d2510c"
+      ],
+      "scope": "Internal slot visibility and reveal activity records with scheduler recovery"
     }
   ]
 }
