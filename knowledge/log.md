@@ -282,3 +282,7 @@ Recorded slot visibility and reveal activity, including the recovery binding and
 ## [2026-12-03] Room inventory restore
 
 Added wrapper and RNG validation to v2 restore and verified saved-format compatibility. [Checkpoint](reviews/2026-12-03-match-room-inventory-restore.md).
+
+## [2026-12-07] Internal battle save reader
+
+Recorded the battle reader and regression tests at game commit `a572b81e6e8932d779dce4bfa156c1686915e81b`. The [recovery spec](specs/hegemony-match-v3-save.md) links to the [checkpoint](reviews/2026-12-07-match-battle-save-reader.md), including graph checks, review and remaining enabled-profile work.

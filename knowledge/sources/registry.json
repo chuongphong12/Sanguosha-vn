@@ -2201,6 +2201,30 @@
       "checked_on": "2026-12-03",
       "author": null,
       "business_owner": null
+    },
+    {
+      "id": "web.battle-save.restore.a572b81",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "a572b81e6e8932d779dce4bfa156c1686915e81b",
+      "path": "src/game/hegemony/match-battle-save.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/a572b81e6e8932d779dce4bfa156c1686915e81b/src/game/hegemony/match-battle-save.ts",
+      "locator": "createBattleSaveReader",
+      "checked_on": "2026-12-07",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.battle-save.test.a572b81",
+      "kind": "test_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "a572b81e6e8932d779dce4bfa156c1686915e81b",
+      "path": "tests/hegemony/match-battle-save.test.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/a572b81e6e8932d779dce4bfa156c1686915e81b/tests/hegemony/match-battle-save.test.ts",
+      "locator": "internal battle restore boundary",
+      "checked_on": "2026-12-07",
+      "author": null,
+      "business_owner": null
     }
   ],
   "pages": [
@@ -2775,6 +2799,20 @@
       "source_ids": [
         "web.room-restore.restore.f40b634",
         "web.room-restore.test.f40b634"
+      ]
+    },
+    {
+      "path": "reviews/2026-12-07-match-battle-save-reader.md",
+      "status": "supported",
+      "reviewed_on": "2026-12-07",
+      "review_scope": "Internal v3 battle reader with a fixture registry and profile-supplied Room validation",
+      "applies_to": {
+        "game_commit": "a572b81e6e8932d779dce4bfa156c1686915e81b",
+        "native_commit": "ce4e62b31c4d1a65de79188be11ccdd4f0ac6f9f"
+      },
+      "source_ids": [
+        "web.battle-save.restore.a572b81",
+        "web.battle-save.test.a572b81"
       ]
     }
   ],
@@ -4498,6 +4536,24 @@
         "web.room-restore.test.f40b634"
       ],
       "scope": "V2 restore checks physical wrappers and pile RNG state"
+    },
+    {
+      "subject": "page:reviews/2026-12-07-match-battle-save-reader.md",
+      "predicate": "derived_from",
+      "object": "source:web.battle-save.restore.a572b81",
+      "evidence": [
+        "web.battle-save.restore.a572b81"
+      ],
+      "scope": "Internal v3 battle reader with a fixture registry and profile-supplied Room validation"
+    },
+    {
+      "subject": "page:reviews/2026-12-07-match-battle-save-reader.md",
+      "predicate": "derived_from",
+      "object": "source:web.battle-save.test.a572b81",
+      "evidence": [
+        "web.battle-save.test.a572b81"
+      ],
+      "scope": "Internal v3 battle reader with a fixture registry and profile-supplied Room validation"
     }
   ]
 }
