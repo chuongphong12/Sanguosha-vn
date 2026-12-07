@@ -72,3 +72,5 @@ The [movement save codec](../engine/movement-save.md) validates actual physical 
 [Approved change/refilter A](../specs/hegemony-general-change-refilter.md) now has [actual owners/private sink recovery](../engine/general-change-refilter.md). Remaining skill/log/lord/hide handlers, complete codecs/Room/public-v3/full-match/release gates remain open.
 
 The [Room inventory restore checkpoint](../reviews/2026-12-03-match-room-inventory-restore.md) records wrapper and RNG validation for the existing v2 Room entry point. Aggregate v3 validation remains pending.
+
+The [internal battle save reader](../reviews/2026-12-07-match-battle-save-reader.md) composes battle envelope checks, an injected Room decoder, the shared scheduler codec and the turn owner. The full enabled profile still needs its Room decoder and remaining handler codecs before public v3 restoration.
