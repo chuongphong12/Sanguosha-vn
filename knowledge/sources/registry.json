@@ -2249,6 +2249,30 @@
       "checked_on": "2026-12-08",
       "author": null,
       "business_owner": null
+    },
+    {
+      "id": "web.normal-turn-save.restore.bd16d8c",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "bd16d8cee5583d58d2c7392f609b5701b66ac910",
+      "path": "src/game/hegemony/turn-order.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/bd16d8cee5583d58d2c7392f609b5701b66ac910/src/game/hegemony/turn-order.ts",
+      "locator": "createNormalTurnOperations",
+      "checked_on": "2026-12-08",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.normal-turn-save.test.bd16d8c",
+      "kind": "test_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "bd16d8cee5583d58d2c7392f609b5701b66ac910",
+      "path": "tests/hegemony/turn-order-save.test.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/bd16d8cee5583d58d2c7392f609b5701b66ac910/tests/hegemony/turn-order-save.test.ts",
+      "locator": "normal turn save codecs",
+      "checked_on": "2026-12-08",
+      "author": null,
+      "business_owner": null
     }
   ],
   "pages": [
@@ -2851,6 +2875,20 @@
       "source_ids": [
         "web.battle-room.restore.bc6ea5e",
         "web.battle-room.test.bc6ea5e"
+      ]
+    },
+    {
+      "path": "reviews/2026-12-08-normal-turn-save.md",
+      "status": "supported",
+      "reviewed_on": "2026-12-08",
+      "review_scope": "Internal save validation for normal turn and TurnBroken recovery roots",
+      "applies_to": {
+        "game_commit": "bd16d8cee5583d58d2c7392f609b5701b66ac910",
+        "native_commit": "ce4e62b31c4d1a65de79188be11ccdd4f0ac6f9f"
+      },
+      "source_ids": [
+        "web.normal-turn-save.restore.bd16d8c",
+        "web.normal-turn-save.test.bd16d8c"
       ]
     }
   ],
@@ -4610,6 +4648,24 @@
         "web.battle-room.test.bc6ea5e"
       ],
       "scope": "Core BattleRoom decoding and fixture-scheduler recovery of a real handoff Room"
+    },
+    {
+      "subject": "page:reviews/2026-12-08-normal-turn-save.md",
+      "predicate": "derived_from",
+      "object": "source:web.normal-turn-save.restore.bd16d8c",
+      "evidence": [
+        "web.normal-turn-save.restore.bd16d8c"
+      ],
+      "scope": "Internal save validation for normal turn and TurnBroken recovery roots"
+    },
+    {
+      "subject": "page:reviews/2026-12-08-normal-turn-save.md",
+      "predicate": "derived_from",
+      "object": "source:web.normal-turn-save.test.bd16d8c",
+      "evidence": [
+        "web.normal-turn-save.test.bd16d8c"
+      ],
+      "scope": "Internal save validation for normal turn and TurnBroken recovery roots"
     }
   ]
 }
