@@ -290,3 +290,7 @@ Recorded the battle reader and regression tests at game commit `a572b81e6e8932d7
 ## [2026-12-08] Core battle Room restore
 
 Recorded the shared inventory checks and the core Room decoder at game commit `bc6ea5e8ad6ce79e3fc4e790b1acebc3d12a8081`. The [checkpoint](reviews/2026-12-08-match-battle-room-restore.md) records the handoff and scheduler regression tests, graph checks and enabled-profile work still open.
+
+## [2026-12-08] Normal turn and TurnBroken save codecs
+
+Recorded turn root validation and the scheduler recovery tests at game commit `bd16d8cee5583d58d2c7392f609b5701b66ac910`. The [checkpoint](reviews/2026-12-08-normal-turn-save.md) records validation results and the child codecs still needed for public v3.
