@@ -294,3 +294,7 @@ Recorded the shared inventory checks and the core Room decoder at game commit `b
 ## [2026-12-08] Normal turn and TurnBroken save codecs
 
 Recorded turn root validation and the scheduler recovery tests at game commit `bd16d8cee5583d58d2c7392f609b5701b66ac910`. The [checkpoint](reviews/2026-12-08-normal-turn-save.md) records validation results and the child codecs still needed for public v3.
+
+## [2026-12-08] TurnStart and phase lifecycle save codecs
+
+Recorded the TurnStart and phase-owner codecs at game commit `d23db725402ea066c2a046e887791ce9c363e3a8`. The [checkpoint](reviews/2026-12-08-turn-phase-save.md) records the fixture boundaries, review and remaining enabled handlers.
