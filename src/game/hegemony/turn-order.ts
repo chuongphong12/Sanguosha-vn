@@ -4,7 +4,14 @@ import type { TurnStartGame } from "./turn-start";
 import type { RoomLedgerGame } from "./phase-state";
 import { readPhase } from "./phases";
 import { readSlashAlive, readSlashInteger } from "./slash";
-import type { OperationHandler, OperationStep } from "./scheduler";
+import type {
+  FrameSaveContext,
+  OperationFrame,
+  OperationHandler,
+  OperationStep,
+  TriggerData,
+  TriggerPrompt,
+} from "./scheduler";
 
 export type NormalTurnState =
   { stage: "regular"; anchor: null } | { stage: "extra"; anchor: string };
@@ -61,22 +68,165 @@ function extraPlayer(game: NormalTurnGame, name: string) {
   );
 }
 /** getNextAlive(1, false): dead seats are skipped, removed living seats remain eligible. */
-function nextAlive(game: NormalTurnGame, anchor: string) {
-  const index = game.seatOrder.indexOf(anchor);
-  for (let i = 1; i <= game.seatOrder.length; i++) {
-    const p = game.seatOrder[(index + i) % game.seatOrder.length];
-    if (readSlashAlive(game, p)) return p;
+function nextAlive(
+  seats: readonly string[],
+  anchor: string,
+  alive: readonly boolean[],
+) {
+  const index = seats.indexOf(anchor);
+  for (let i = 1; i <= seats.length; i++) {
+    const seat = (index + i) % seats.length;
+    if (alive[seat]) return seats[seat];
   }
   return anchor;
 }
+
+function captureNext(game: NormalTurnGame, anchor: string) {
+  const aliveAtSelection = game.seatOrder.map((seat) =>
+    readSlashAlive(game, seat),
+  );
+  return {
+    next: nextAlive(game.seatOrder, anchor, aliveAtSelection),
+    aliveAtSelection,
+  };
+}
+
+function matchesCapturedNext(
+  game: NormalTurnGame,
+  anchor: string,
+  cursor: Record<string, TriggerData>,
+) {
+  const alive = cursor.aliveAtSelection;
+  return (
+    Array.isArray(alive) &&
+    alive.length === game.seatOrder.length &&
+    // Supported turn cleanup can kill a seat after selection.
+    alive.every(
+      (status, index): status is boolean =>
+        typeof status === "boolean" &&
+        (status || !readSlashAlive(game, game.seatOrder[index])),
+    ) &&
+    cursor.next === nextAlive(game.seatOrder, anchor, alive)
+  );
+}
+
+function fields(
+  data: TriggerData,
+  keys: readonly string[],
+): data is Record<string, TriggerData> {
+  return (
+    data !== null &&
+    typeof data === "object" &&
+    !Array.isArray(data) &&
+    Object.keys(data).length === keys.length &&
+    keys.every((key) => Object.prototype.hasOwnProperty.call(data, key))
+  );
+}
+
+function savedBoundary(
+  frame: Readonly<OperationFrame>,
+  prompt: Readonly<TriggerPrompt> | null,
+  state?: Readonly<FrameSaveContext>,
+) {
+  const child = state?.child;
+  if (
+    frame.operation.data !== null ||
+    prompt ||
+    frame.answer !== null ||
+    frame.cleanup ||
+    (child && (frame.child || frame.operationChild)) ||
+    (frame.child && frame.operationChild)
+  )
+    throw Error("Invalid saved turn root boundary");
+  return {
+    event: child?.kind === "event" ? child.event : frame.child?.event,
+    operation:
+      child?.kind === "operation"
+        ? child.operation
+        : frame.operationChild?.operation,
+  };
+}
+
 /** Trusted roots only. Each step emits at most one TurnStart; match v3 owns pumping/unwind classification. */
 export function createNormalTurnOperations<
   G extends NormalTurnGame,
 >(): OperationHandler<G>[] {
-  type Advance = { next: string; players: string[]; index: number };
+  type Advance = ReturnType<typeof captureNext> & {
+    players: string[];
+    index: number;
+  };
   return [
     {
       name: "normal-turn-step",
+      validateSave: (game, frame, _interruption, prompt, state) => {
+        validate(game);
+        const { event, operation } = savedBoundary(frame, prompt, state);
+        const cursor = frame.continuation;
+        if (cursor === null) {
+          if (event || operation || frame.actors[0] !== game.currentPlayer)
+            throw Error("Invalid saved initial normal turn");
+          return;
+        }
+        if (game.turnOrder.stage !== "extra")
+          throw Error("Invalid saved normal turn stage");
+        if (cursor === true) {
+          if (
+            frame.actors[0] === null ||
+            operation ||
+            (!event && !state?.abandoning) ||
+            (event &&
+              (event.name !== "TurnStart" ||
+                event.target !== current(game) ||
+                event.data !== null))
+          )
+            throw Error("Invalid saved TurnStart child");
+          return;
+        }
+
+        // The mark sweep captures the fixed seat rotation. Its next actor is
+        // historical: callbacks can change who is alive before the sweep ends.
+        const order = deathOrder(game);
+        if (
+          frame.actors[0] !== game.currentPlayer ||
+          !fields(cursor, ["next", "aliveAtSelection", "players", "index"]) ||
+          !matchesCapturedNext(game, game.turnOrder.anchor, cursor) ||
+          !Array.isArray(cursor.players) ||
+          cursor.players.length !== order.length ||
+          !cursor.players.every((actor, index) => actor === order[index]) ||
+          typeof cursor.index !== "number" ||
+          !Number.isSafeInteger(cursor.index) ||
+          cursor.index < 1 ||
+          cursor.index > order.length
+        )
+          throw Error("Invalid saved normal turn advance");
+        if (
+          event ||
+          (!operation && !state?.abandoning) ||
+          (operation &&
+            (operation.name !== "clear-player-marks" ||
+              !fields(operation.data, ["target", "suffix"]) ||
+              operation.data.target !== order[cursor.index - 1] ||
+              operation.data.suffix !== "-round"))
+        )
+          throw Error("Invalid saved round mark child");
+      },
+      validateResult: (game, result) => {
+        const value = result.value;
+        if (
+          result.operation.data !== null ||
+          (value !== "turn" &&
+            value !== "finished" &&
+            value !== "advanced" &&
+            value !== "extra-skipped") ||
+          ((value === "turn" || value === "extra-skipped") &&
+            (finished(game) || game.turnOrder.stage !== "extra")) ||
+          (value === "advanced" &&
+            (game.turnOrder.stage !== "regular" ||
+              game.turnOrder.anchor !== null)) ||
+          (value === "finished" && !finished(game))
+        )
+          throw Error("Invalid saved normal turn result");
+      },
       validate: (game) => {
         validate(game);
       },
@@ -109,11 +259,11 @@ export function createNormalTurnOperations<
               game.currentPlayer = target;
             } else {
               if (list) delete damageRoomTags(game).ExtraTurnList;
-              const next = nextAlive(game, cursor.anchor);
+              const captured = captureNext(game, cursor.anchor);
               advance = {
-                next,
+                ...captured,
                 players:
-                  readSlashInteger(game.seats[next]) <=
+                  readSlashInteger(game.seats[captured.next]) <=
                   readSlashInteger(game.seats[cursor.anchor])
                     ? deathOrder(game)
                     : [],
@@ -146,14 +296,91 @@ export function createNormalTurnOperations<
     },
     {
       name: "recover-normal-turn",
+      validateSave: (game, frame, _interruption, prompt, state) => {
+        const player = current(game);
+        readPhase(game.playerPhases[player]);
+        const { event, operation } = savedBoundary(frame, prompt, state);
+        const cursor = frame.continuation;
+        if (frame.actors[0] !== player)
+          throw Error("Invalid saved recovery root actor");
+        if (cursor === null) {
+          if (event || operation)
+            throw Error("Invalid saved initial turn recovery");
+          return;
+        }
+        if (
+          !fields(cursor, ["player", "next", "aliveAtSelection", "stage"]) ||
+          cursor.player !== player
+        )
+          throw Error("Invalid saved turn recovery cursor");
+        if (cursor.stage === 1) {
+          if (
+            cursor.next !== null ||
+            cursor.aliveAtSelection !== null ||
+            operation ||
+            (!event && !state?.abandoning) ||
+            (event &&
+              (event.name !== "TurnBroken" ||
+                event.target !== player ||
+                event.data !== null))
+          )
+            throw Error("Invalid saved TurnBroken child");
+          return;
+        }
+        if (
+          (cursor.stage !== 2 && cursor.stage !== 3) ||
+          !matchesCapturedNext(game, player, cursor) ||
+          event ||
+          (!operation && !state?.abandoning)
+        )
+          throw Error("Invalid saved recovery advance");
+        if (!operation) return;
+        const { name, data } = operation;
+        if (cursor.stage === 2) {
+          if (
+            name !== "phase-cleanup" ||
+            !fields(data, ["event", "target", "data"]) ||
+            data.event !== "EventPhaseEnd" ||
+            data.target !== player ||
+            data.data !== null
+          )
+            throw Error("Invalid saved recovery cleanup child");
+        } else if (
+          name !== "change-phase" ||
+          !fields(data, ["target", "from", "to"]) ||
+          data.target !== player ||
+          data.to !== "not-active" ||
+          readPhase(data.from) !== data.from
+        )
+          throw Error("Invalid saved recovery phase child");
+      },
+      validateResult: (game, result) => {
+        if (
+          result.operation.data !== null ||
+          result.value !== "recovered" ||
+          game.turnOrder.stage !== "regular" ||
+          game.turnOrder.anchor !== null
+        )
+          throw Error("Invalid saved recovery result");
+      },
       validate: (game) => {
         readPhase(game.playerPhases[current(game)]);
       },
       run: ({ game, continuation }): OperationStep => {
-        type Recovery = { player: string; next: string | null; stage: number };
+        type Recovery = {
+          player: string;
+          next: string | null;
+          aliveAtSelection: boolean[] | null;
+          stage: number;
+        };
         const c: Recovery =
           continuation === null
-            ? { player: current(game), next: null, stage: 0 }
+            ? {
+                player: current(game),
+                next: null,
+                aliveAtSelection: null,
+                stage: 0,
+              }
             : (structuredClone(continuation) as Recovery);
         while (true)
           switch (c.stage++) {
@@ -164,7 +391,7 @@ export function createNormalTurnOperations<
                 continuation: c,
               };
             case 1:
-              c.next = nextAlive(game, c.player);
+              Object.assign(c, captureNext(game, c.player));
               if (readPhase(game.playerPhases[c.player]) !== "not-active")
                 return {
                   kind: "operation",
