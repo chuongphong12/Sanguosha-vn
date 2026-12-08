@@ -2225,6 +2225,30 @@
       "checked_on": "2026-12-07",
       "author": null,
       "business_owner": null
+    },
+    {
+      "id": "web.battle-room.restore.bc6ea5e",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "bc6ea5e8ad6ce79e3fc4e790b1acebc3d12a8081",
+      "path": "src/game/hegemony/match-battle-room.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/bc6ea5e8ad6ce79e3fc4e790b1acebc3d12a8081/src/game/hegemony/match-battle-room.ts",
+      "locator": "readBattleRoom",
+      "checked_on": "2026-12-08",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.battle-room.test.bc6ea5e",
+      "kind": "test_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "bc6ea5e8ad6ce79e3fc4e790b1acebc3d12a8081",
+      "path": "tests/hegemony/match-handoff.test.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/bc6ea5e8ad6ce79e3fc4e790b1acebc3d12a8081/tests/hegemony/match-handoff.test.ts",
+      "locator": "restores an actual battle Room",
+      "checked_on": "2026-12-08",
+      "author": null,
+      "business_owner": null
     }
   ],
   "pages": [
@@ -2813,6 +2837,20 @@
       "source_ids": [
         "web.battle-save.restore.a572b81",
         "web.battle-save.test.a572b81"
+      ]
+    },
+    {
+      "path": "reviews/2026-12-08-match-battle-room-restore.md",
+      "status": "supported",
+      "reviewed_on": "2026-12-08",
+      "review_scope": "Core BattleRoom decoding and fixture-scheduler recovery of a real handoff Room",
+      "applies_to": {
+        "game_commit": "bc6ea5e8ad6ce79e3fc4e790b1acebc3d12a8081",
+        "native_commit": "ce4e62b31c4d1a65de79188be11ccdd4f0ac6f9f"
+      },
+      "source_ids": [
+        "web.battle-room.restore.bc6ea5e",
+        "web.battle-room.test.bc6ea5e"
       ]
     }
   ],
@@ -4554,6 +4592,24 @@
         "web.battle-save.test.a572b81"
       ],
       "scope": "Internal v3 battle reader with a fixture registry and profile-supplied Room validation"
+    },
+    {
+      "subject": "page:reviews/2026-12-08-match-battle-room-restore.md",
+      "predicate": "derived_from",
+      "object": "source:web.battle-room.restore.bc6ea5e",
+      "evidence": [
+        "web.battle-room.restore.bc6ea5e"
+      ],
+      "scope": "Core BattleRoom decoding and fixture-scheduler recovery of a real handoff Room"
+    },
+    {
+      "subject": "page:reviews/2026-12-08-match-battle-room-restore.md",
+      "predicate": "derived_from",
+      "object": "source:web.battle-room.test.bc6ea5e",
+      "evidence": [
+        "web.battle-room.test.bc6ea5e"
+      ],
+      "scope": "Core BattleRoom decoding and fixture-scheduler recovery of a real handoff Room"
     }
   ]
 }
