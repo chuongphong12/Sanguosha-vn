@@ -74,3 +74,5 @@ The [movement save codec](../engine/movement-save.md) validates actual physical 
 The [Room inventory restore checkpoint](../reviews/2026-12-03-match-room-inventory-restore.md) records wrapper and RNG validation for the existing v2 Room entry point. Aggregate v3 validation remains pending.
 
 The [internal battle save reader](../reviews/2026-12-07-match-battle-save-reader.md) composes battle envelope checks, an injected Room decoder, the shared scheduler codec and the turn owner. The full enabled profile still needs its Room decoder and remaining handler codecs before public v3 restoration.
+
+The [core BattleRoom decoder](../reviews/2026-12-08-match-battle-room-restore.md) validates a Room from the actual handoff and shares the v2 inventory checks. Package-owned state validation and complete scheduler codec coverage remain open for the enabled profile.

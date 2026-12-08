@@ -286,3 +286,7 @@ Added wrapper and RNG validation to v2 restore and verified saved-format compati
 ## [2026-12-07] Internal battle save reader
 
 Recorded the battle reader and regression tests at game commit `a572b81e6e8932d779dce4bfa156c1686915e81b`. The [recovery spec](specs/hegemony-match-v3-save.md) links to the [checkpoint](reviews/2026-12-07-match-battle-save-reader.md), including graph checks, review and remaining enabled-profile work.
+
+## [2026-12-08] Core battle Room restore
+
+Recorded the shared inventory checks and the core Room decoder at game commit `bc6ea5e8ad6ce79e3fc4e790b1acebc3d12a8081`. The [checkpoint](reviews/2026-12-08-match-battle-room-restore.md) records the handoff and scheduler regression tests, graph checks and enabled-profile work still open.
