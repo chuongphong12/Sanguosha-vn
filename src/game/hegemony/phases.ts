@@ -4,6 +4,12 @@ import type {
   TriggerData,
   TriggerOperation,
 } from "./scheduler";
+import {
+  readLifecycleSaveChild,
+  savedFields,
+  validateLifecycleEvent,
+  validateLifecycleOperation,
+} from "./turn-phase-save";
 
 const PHASES = [
   "round-start",
@@ -30,6 +36,12 @@ export interface PhaseGame {
 }
 export interface PhaseRules {
   notify: (target: string, phase: Phase) => TriggerOperation | null;
+  /** Pure mapping check for a saved presentation child. */
+  validateNoticeSave?: (
+    operation: Readonly<TriggerOperation>,
+    target: string,
+    phase: Phase,
+  ) => void;
 }
 export function readPhase(value: TriggerData): Phase {
   if (typeof value !== "string" || !PHASES.includes(value as Phase))
@@ -131,9 +143,79 @@ export function isPhaseSkipped(
 export function createPhaseOperations<G extends PhaseGame>(
   rules: PhaseRules,
 ): OperationHandler<G>[] {
+  const validateNoticeSave = rules.validateNoticeSave;
+  function validateNotice(
+    child: ReturnType<typeof readLifecycleSaveChild>,
+    actor: string,
+    phase: Phase,
+  ) {
+    if (child.event) throw Error("Invalid saved phase notice");
+    if (child.operation) {
+      if (!validateNoticeSave)
+        throw Error("Missing phase notice save validator");
+      validateNoticeSave(child.operation, actor, phase);
+    }
+  }
+  function phasePair(
+    data: TriggerData,
+  ): data is Record<"from" | "to", TriggerData> {
+    return (
+      savedFields(data, "from", "to") &&
+      readPhase(data.from) === data.from &&
+      readPhase(data.to) === data.to
+    );
+  }
+  const phaseActor = (data: TriggerData, actor: string) =>
+    savedFields(data, "target") && data.target === actor;
   type Execute = { target: string; stage: number; consumed: boolean };
   const execute: OperationHandler<G> = {
     name: "execute-phase",
+    validateSave: (game, frame, _interruption, prompt, state) => {
+      const player = target(game, frame.operation.data);
+      if (!phaseActor(frame.operation.data, player))
+        throw Error("Invalid saved execute-phase input");
+      const child = readLifecycleSaveChild(frame, prompt, state);
+      const c = frame.continuation;
+      if (c === null) return;
+      if (
+        !savedFields(c, "target", "stage", "consumed") ||
+        c.target !== player ||
+        typeof c.consumed !== "boolean" ||
+        (c.consumed && [1, 3, 4, 7].some((stage) => stage === c.stage))
+      )
+        throw Error("Invalid saved execute-phase cursor");
+      switch (c.stage) {
+        case 1:
+        case 7:
+          if ((c.stage === 7) !== (game.playerPhases[player] === "not-active"))
+            throw Error("Invalid saved phase start stage");
+          validateLifecycleEvent(child, "EventPhaseStart", player);
+          break;
+        case 3:
+          validateLifecycleEvent(child, "EventPhaseProceeding", player);
+          break;
+        case 5:
+          validateLifecycleEvent(child, "EventPhaseEnd", player);
+          break;
+        case 2:
+        case 4:
+        case 6:
+          validateLifecycleOperation(child, "free-chain");
+          break;
+        default:
+          throw Error("Invalid saved execute-phase stage");
+      }
+    },
+    validateResult: (game, result) => {
+      if (
+        !phaseActor(
+          result.operation.data,
+          target(game, result.operation.data),
+        ) ||
+        result.value !== null
+      )
+        throw Error("Invalid saved execute-phase result");
+    },
     validate: (game, operation) => {
       target(game, operation.data);
     },
@@ -187,6 +269,50 @@ export function createPhaseOperations<G extends PhaseGame>(
   }
   const change: OperationHandler<G> = {
     name: "change-phase",
+    validateSave: (game, frame, _interruption, prompt, state) => {
+      const expected = changeInput(game, frame.operation.data);
+      if (!savedFields(frame.operation.data, "target", "from", "to"))
+        throw Error("Invalid saved change-phase input");
+      const child = readLifecycleSaveChild(frame, prompt, state);
+      const c = frame.continuation;
+      if (c === null) return;
+      if (
+        !savedFields(c, "target", "from", "to", "stage") ||
+        c.target !== expected.target ||
+        c.from !== expected.from ||
+        c.to !== expected.to
+      )
+        throw Error("Invalid saved change-phase cursor");
+      switch (c.stage) {
+        case 1:
+          validateLifecycleEvent(
+            child,
+            "EventPhaseChanging",
+            expected.target,
+            phasePair,
+          );
+          break;
+        case 2:
+          validateNotice(child, expected.target, expected.to);
+          break;
+        case 3:
+          validateLifecycleOperation(child, "execute-phase", (data) =>
+            phaseActor(data, expected.target),
+          );
+          break;
+        default:
+          throw Error("Invalid saved change-phase stage");
+      }
+    },
+    validateResult: (game, result) => {
+      const expected = changeInput(game, result.operation.data);
+      if (
+        !savedFields(result.operation.data, "target", "from", "to") ||
+        typeof result.value !== "boolean" ||
+        (result.value && expected.to === "not-active")
+      )
+        throw Error("Invalid saved change-phase result");
+    },
     validate: (game, operation) => {
       changeInput(game, operation.data);
     },
@@ -236,6 +362,7 @@ export function createPhaseOperations<G extends PhaseGame>(
     index: number;
     data: { from: Phase; to: Phase };
     skip: boolean;
+    outcome?: { from: Phase; to: Phase; consumed: boolean };
   };
   function input(game: G, data: TriggerData) {
     const player = target(game, data);
@@ -252,6 +379,93 @@ export function createPhaseOperations<G extends PhaseGame>(
   }
   const play: OperationHandler<G> = {
     name: "play-phases",
+    validateSave: (game, frame, _interruption, prompt, state) => {
+      const { player } = input(game, frame.operation.data);
+      if (!savedFields(frame.operation.data, "target", "phases"))
+        throw Error("Invalid saved play-phases input");
+      const child = readLifecycleSaveChild(frame, prompt, state);
+      const c = frame.continuation;
+      if (c === null) return;
+      const queue = readQueue(game, player);
+      if (
+        !(
+          savedFields(c, "target", "stage", "index", "data", "skip") ||
+          savedFields(c, "target", "stage", "index", "data", "skip", "outcome")
+        ) ||
+        c.target !== player ||
+        typeof c.skip !== "boolean" ||
+        typeof c.index !== "number" ||
+        !Number.isSafeInteger(c.index) ||
+        c.index < 0 ||
+        c.index >= queue.states.length ||
+        (c.stage !== 6 &&
+          (c.index !== queue.index ||
+            queue.phases.length !== queue.states.length)) ||
+        !phasePair(c.data)
+      )
+        throw Error("Invalid saved play-phases cursor");
+      if (c.stage === 1 || c.stage === 6) {
+        if (c.outcome !== undefined)
+          throw Error("Unexpected saved phase change outcome");
+      } else if (
+        !savedFields(c.outcome, "from", "to", "consumed") ||
+        c.outcome.from !== c.data.from ||
+        c.outcome.to !== c.data.to ||
+        c.outcome.consumed !== c.skip
+      ) {
+        throw Error("Invalid saved phase change outcome");
+      }
+      switch (c.stage) {
+        case 1:
+          validateLifecycleEvent(
+            child,
+            "EventPhaseChanging",
+            player,
+            phasePair,
+          );
+          break;
+        case 2:
+          validateLifecycleOperation(child, "free-chain");
+          break;
+        case 3:
+          validateNotice(child, player, readPhase(c.data.to));
+          break;
+        case 4:
+          validateLifecycleEvent(
+            child,
+            "EventPhaseSkipping",
+            player,
+            phasePair,
+          );
+          break;
+        case 5:
+          validateLifecycleOperation(child, "execute-phase", (data) =>
+            phaseActor(data, player),
+          );
+          break;
+        case 6:
+          validateLifecycleOperation(
+            child,
+            "change-phase",
+            (data) =>
+              savedFields(data, "target", "from", "to") &&
+              data.target === player &&
+              readPhase(data.from) === data.from &&
+              data.to === "not-active",
+          );
+          break;
+        default:
+          throw Error("Invalid saved play-phases stage");
+      }
+    },
+    validateResult: (game, result) => {
+      input(game, result.operation.data);
+      if (
+        !savedFields(result.operation.data, "target", "phases") ||
+        result.value !== null
+      )
+        throw Error("Invalid saved play-phases result");
+    },
     validate: (game, operation) => {
       input(game, operation.data);
     },
@@ -280,6 +494,7 @@ export function createPhaseOperations<G extends PhaseGame>(
           throw Error("Invalid phase change");
         c.data = { from: readPhase(data.from), to: readPhase(data.to) };
         c.skip = child.consumed;
+        c.outcome = { ...c.data, consumed: child.consumed };
       }
       if (
         c.stage === 4 &&
@@ -296,6 +511,7 @@ export function createPhaseOperations<G extends PhaseGame>(
           case 0:
             if (c.index >= queue.states.length)
               return { kind: "return", value: null };
+            delete c.outcome;
             if (!game.alive[c.target]) {
               c.stage = 6;
               return {

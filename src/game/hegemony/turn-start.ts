@@ -13,6 +13,12 @@ import type {
   TriggerOperation,
   TriggerSkill,
 } from "./scheduler";
+import {
+  readLifecycleSaveChild,
+  savedFields,
+  validateLifecycleEvent,
+  validateLifecycleOperation,
+} from "./turn-phase-save";
 
 export type TurnStartGame = GeneralGame &
   PhaseGame & { faceUp: Record<string, boolean> };
@@ -33,15 +39,52 @@ export interface TurnStartRules {
   battleRoyal: boolean;
   playerCount: number;
   notify: (notice: TurnNotice) => TriggerOperation | null;
+  /** Pure mapping check. Saved notices are captured before presentation runs. */
+  validateNoticeSave?: (
+    operation: Readonly<TriggerOperation>,
+    notice: Readonly<TurnNotice>,
+  ) => void;
 }
 export function createTurnStartRule<
   G extends TurnStartGame,
 >(): TriggerSkill<G> {
+  const id = "game-rule-turn-start";
   return {
-    id: "game-rule-turn-start",
+    id,
     events: ["TurnStart"],
     rule: true,
     priority: 0,
+    validateSave: (game, frame, prompt, state) => {
+      const own = frame.candidates.filter(
+        (candidate) => candidate.skill === id,
+      );
+      if (
+        own.some(
+          (candidate) =>
+            candidate.actor !== null ||
+            candidate.owner !== null ||
+            candidate.slot !== null ||
+            candidate.target !== frame.event.target ||
+            candidate.occurrence !== "rule" ||
+            candidate.order !== undefined,
+        )
+      )
+        throw Error("Invalid saved TurnStart occurrence");
+      if (frame.selected?.skill !== id) return;
+      if (
+        frame.event.name !== "TurnStart" ||
+        frame.event.data !== null ||
+        frame.event.target === null ||
+        !game.seatOrder.includes(frame.event.target) ||
+        frame.stage !== "effect" ||
+        (frame.continuation !== null && frame.continuation !== true)
+      )
+        throw Error("Invalid saved TurnStart rule");
+      validateLifecycleOperation(
+        readLifecycleSaveChild(frame, prompt, state),
+        "turn-start",
+      );
+    },
     effect: ({ operationChild }) =>
       operationChild
         ? { kind: "done", value: false }
@@ -57,7 +100,8 @@ export function createTurnStartOperations<G extends TurnStartGame>(
 ): OperationHandler<G>[] {
   const battleRoyal = rules.battleRoyal,
     playerCount = rules.playerCount,
-    presentation = rules.notify;
+    presentation = rules.notify,
+    validateNoticeSave = rules.validateNoticeSave;
   if (
     typeof battleRoyal !== "boolean" ||
     !Number.isSafeInteger(playerCount) ||
@@ -82,14 +126,158 @@ export function createTurnStartOperations<G extends TurnStartGame>(
       throw Error("Invalid turn actor");
     return target;
   }
-  function notify(value: TurnNotice, c: TriggerData): OperationStep | null {
+  type Cursor = { target: string; stage: number; notice?: TurnNotice };
+  type Battle = {
+    stage: number;
+    players: string[];
+    index: number;
+    notice?: TurnNotice;
+  };
+  function notify(value: TurnNotice, c: Cursor | Battle): OperationStep | null {
+    const notice = validateNoticeSave ? structuredClone(value) : undefined;
     const operation = presentation(value);
-    return operation ? { kind: "operation", operation, continuation: c } : null;
+    if (!operation) return null;
+    if (notice) c.notice = notice;
+    return { kind: "operation", operation, continuation: c };
   }
-  type Cursor = { target: string; stage: number };
+  function readCursor(value: TriggerData, target: string) {
+    if (
+      !(
+        savedFields(value, "stage", "target") ||
+        savedFields(value, "stage", "target", "notice")
+      ) ||
+      value.target !== target
+    )
+      throw Error("Invalid saved turn actor cursor");
+    return value;
+  }
+  function validateNotice(
+    child: ReturnType<typeof readLifecycleSaveChild>,
+    notice: TriggerData | undefined,
+    descriptor: Record<string, TriggerData>,
+    variable?: {
+      key: "value" | "faceUp" | "players";
+      check: (value: TriggerData) => boolean;
+    },
+  ) {
+    if (child.event) throw Error("Invalid saved turn notice boundary");
+    if (notice === undefined && !child.operation) return;
+    const keys = Object.keys(descriptor);
+    if (
+      !validateNoticeSave ||
+      notice === undefined ||
+      !savedFields(notice, ...keys, ...(variable ? [variable.key] : [])) ||
+      keys.some((key) => notice[key] !== descriptor[key]) ||
+      (variable && !variable.check(notice[variable.key]))
+    )
+      throw Error("Invalid saved turn notice");
+    if (child.operation)
+      validateNoticeSave(child.operation, notice as TurnNotice);
+  }
+  const capturedMark = {
+    key: "value" as const,
+    check: (v: TriggerData) => readSlashInteger(v) === v,
+  };
+  const requireNoNotice = (notice: TriggerData | undefined) => {
+    if (notice !== undefined) throw Error("Unexpected saved turn notice");
+  };
+  const targetData = (data: TriggerData, actor: string) =>
+    savedFields(data, "target") && data.target === actor;
   return [
     {
       name: "turn-start",
+      validateSave: (game, frame, _interruption, prompt, state) => {
+        if (frame.operation.data !== null)
+          throw Error("Invalid saved turn-start input");
+        const child = readLifecycleSaveChild(frame, prompt, state);
+        if (frame.continuation === null) {
+          if (!tag(game, "SkipGameRule")) current(game);
+          return;
+        }
+        const target = current(game);
+        const c = readCursor(frame.continuation, target);
+        switch (c.stage) {
+          case 1:
+          case 7:
+            validateNotice(child, c.notice, {
+              kind: "flag",
+              target,
+              name: "Global_FirstRound",
+              enabled: c.stage === 1,
+            });
+            break;
+          case 2:
+            validateNotice(child, c.notice, { kind: "separator" });
+            break;
+          case 3:
+          case 5:
+            validateNotice(
+              child,
+              c.notice,
+              {
+                kind: "mark",
+                target,
+                name: c.stage === 3 ? "Global_TurnCount" : "Global_RoundCount",
+              },
+              capturedMark,
+            );
+            break;
+          case 4:
+            validateNotice(
+              child,
+              c.notice,
+              { kind: "hand-counts" },
+              {
+                key: "players",
+                check: (players) =>
+                  Array.isArray(players) &&
+                  players.length === game.seatOrder.length &&
+                  players.every(
+                    (entry, index) =>
+                      savedFields(entry, "target", "count") &&
+                      entry.target === game.seatOrder[index] &&
+                      typeof entry.count === "number" &&
+                      Number.isSafeInteger(entry.count) &&
+                      entry.count >= 0,
+                  ),
+              },
+            );
+            break;
+          case 6:
+            requireNoNotice(c.notice);
+            validateLifecycleOperation(
+              child,
+              "play-phases",
+              (data) =>
+                savedFields(data, "target", "phases") &&
+                data.target === target &&
+                Array.isArray(data.phases) &&
+                data.phases.length === 0,
+            );
+            break;
+          case 8:
+            requireNoNotice(c.notice);
+            validateLifecycleOperation(child, "turn-over", (data) =>
+              targetData(data, target),
+            );
+            break;
+          case 9:
+            requireNoNotice(c.notice);
+            validateLifecycleOperation(child, "free-chain");
+            break;
+          case 10:
+            if (!battleRoyal) throw Error("Invalid saved BattleRoyal handoff");
+            requireNoNotice(c.notice);
+            validateLifecycleOperation(child, "enter-battle-royal");
+            break;
+          default:
+            throw Error("Invalid saved turn-start stage");
+        }
+      },
+      validateResult: (_game, result) => {
+        if (result.operation.data !== null || result.value !== false)
+          throw Error("Invalid saved turn-start result");
+      },
       validate: (game) => {
         if (!tag(game, "SkipGameRule")) current(game);
       },
@@ -102,6 +290,7 @@ export function createTurnStartOperations<G extends TurnStartGame>(
           continuation === null
             ? { target: current(game), stage: 0 }
             : (structuredClone(continuation) as Cursor);
+        delete c.notice;
         while (true)
           switch (c.stage++) {
             case 0: {
@@ -258,14 +447,69 @@ export function createTurnStartOperations<G extends TurnStartGame>(
     },
     {
       name: "enter-battle-royal",
+      validateSave: (game, frame, _interruption, prompt, state) => {
+        if (frame.operation.data !== null)
+          throw Error("Invalid saved BattleRoyal input");
+        const child = readLifecycleSaveChild(frame, prompt, state);
+        const c = frame.continuation;
+        if (c === null) return;
+        if (
+          !(
+            savedFields(c, "stage", "index", "players") ||
+            savedFields(c, "stage", "index", "players", "notice")
+          ) ||
+          !Array.isArray(c.players) ||
+          new Set(c.players).size !== c.players.length ||
+          !c.players.every(
+            (actor) =>
+              typeof actor === "string" && game.seatOrder.includes(actor),
+          ) ||
+          typeof c.index !== "number" ||
+          !Number.isSafeInteger(c.index)
+        )
+          throw Error("Invalid saved BattleRoyal cursor");
+        if (c.stage === 4 && c.index > 0 && c.index <= c.players.length) {
+          const players = c.players;
+          const inSeatOrder = game.seatOrder.filter((seat) =>
+            players.includes(seat),
+          );
+          if (
+            !players.every((seat, index) => seat === inSeatOrder[index]) ||
+            !livingPlayers(game).every((seat) => players.includes(seat))
+          )
+            throw Error("Invalid saved BattleRoyal recipients");
+          validateNotice(child, c.notice, {
+            kind: "mark",
+            target: c.players[c.index - 1],
+            name: "GlobalBattleRoyalMode",
+            value: 1,
+          });
+          return;
+        }
+        const kind =
+          c.stage === 1
+            ? "battle-lightbox"
+            : c.stage === 2
+              ? "battle-log"
+              : c.stage === 3
+                ? "battle-start"
+                : null;
+        if (!kind || c.index !== 0 || c.players.length)
+          throw Error("Invalid saved BattleRoyal stage");
+        validateNotice(child, c.notice, { kind });
+      },
+      validateResult: (_game, result) => {
+        if (result.operation.data !== null || result.value !== null)
+          throw Error("Invalid saved BattleRoyal result");
+      },
       run: ({ game, continuation }): OperationStep => {
-        type Battle = { stage: number; players: string[]; index: number };
         if (continuation === null && tag(game, "BattleRoyalMode"))
           return { kind: "return", value: null };
         const c: Battle =
           continuation === null
             ? { stage: 0, players: [], index: 0 }
             : (structuredClone(continuation) as Battle);
+        delete c.notice;
         while (true)
           switch (c.stage++) {
             case 0: {
@@ -315,6 +559,38 @@ export function createTurnStartOperations<G extends TurnStartGame>(
     },
     {
       name: "turn-over",
+      validateSave: (game, frame, _interruption, prompt, state) => {
+        const target = turnOverTarget(game, frame.operation.data);
+        if (!targetData(frame.operation.data, target))
+          throw Error("Invalid saved turn-over input");
+        const child = readLifecycleSaveChild(frame, prompt, state);
+        if (frame.continuation === null) return;
+        const c = readCursor(frame.continuation, target);
+        if (c.stage === 1 || c.stage === 2) {
+          validateNotice(
+            child,
+            c.notice,
+            { kind: c.stage === 1 ? "face-up" : "turn-over", target },
+            {
+              key: c.stage === 1 ? "value" : "faceUp",
+              check: (value) => typeof value === "boolean",
+            },
+          );
+        } else if (c.stage === 3) {
+          requireNoNotice(c.notice);
+          validateLifecycleEvent(child, "TurnedOver", target);
+        } else throw Error("Invalid saved turn-over stage");
+      },
+      validateResult: (game, result) => {
+        if (
+          !targetData(
+            result.operation.data,
+            turnOverTarget(game, result.operation.data),
+          ) ||
+          result.value !== null
+        )
+          throw Error("Invalid saved turn-over result");
+      },
       validate: (game, op) => {
         turnOverTarget(game, op.data);
       },
@@ -323,6 +599,7 @@ export function createTurnStartOperations<G extends TurnStartGame>(
           continuation === null
             ? { target: turnOverTarget(game, operation.data), stage: 0 }
             : (structuredClone(continuation) as Cursor);
+        delete c.notice;
         while (true)
           switch (c.stage++) {
             case 0: {
