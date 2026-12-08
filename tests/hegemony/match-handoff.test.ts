@@ -10,6 +10,8 @@ import {
   type BattleHandoff,
 } from "../../src/game/hegemony/match-handoff";
 import { createMatchTurn } from "../../src/game/hegemony/match-turn";
+import { createBattleSaveReader } from "../../src/game/hegemony/match-battle-save";
+import { readBattleRoom } from "../../src/game/hegemony/match-battle-room";
 import { createNormalTurnOperations } from "../../src/game/hegemony/turn-order";
 import {
   createTurnStartOperations,
@@ -44,6 +46,7 @@ import { createCardCommandAdmission } from "../../src/game/hegemony/card-command
 import { createDiscardPhaseOperation } from "../../src/game/hegemony/discard-phase";
 import { createRuleDiscardAdmission } from "../../src/game/hegemony/rule-discard";
 import {
+  dispatchTriggerOperation,
   resumeTriggerPrompt,
   type TriggerRegistry,
 } from "../../src/game/hegemony/scheduler";
@@ -320,6 +323,174 @@ function finishTurn(
 }
 
 describe("startup to battle handoff", () => {
+  it("restores an actual battle Room while its turn is waiting for an answer", () => {
+    const f = setup();
+    const ids = f.content.cards.map((card) => card.id);
+    const battle = handoffMatchTurn(f.prepared, f.registry, ids);
+    // Use the scheduler with a bounded test root until the battle registry has all codecs.
+    const registry: TriggerRegistry<BattleRoom> = {
+      ...f.registry,
+      skills: [],
+      validateEvent: () => {
+        throw Error("Unexpected event");
+      },
+      operations: [
+        {
+          name: "normal-turn-step",
+          run: ({ game, continuation }) => {
+            if (continuation === null) {
+              Object.assign(game, { currentCardUseReason: "unknown" });
+              game.playerPhases[game.currentPlayer] = "play";
+              game.phaseQueues[game.currentPlayer] = {
+                phases: ["play"],
+                states: [{ phase: "play", finished: false }],
+                index: 0,
+              };
+              return {
+                kind: "prompt",
+                actor: game.currentPlayer,
+                canCancel: false,
+                choices: ["finish"],
+                continuation: "waiting",
+              };
+            }
+            game.playerMarks[game.currentPlayer].FixtureAnswers =
+              (game.playerMarks[game.currentPlayer].FixtureAnswers ?? 0) + 1;
+            return { kind: "return", value: "turn" };
+          },
+          validateSave: (room, frame, _interruption, prompt) => {
+            if (
+              frame.continuation !== "waiting" ||
+              prompt?.actor !== room.currentPlayer ||
+              prompt.choices.length !== 1 ||
+              prompt.choices[0].id !== "finish"
+            )
+              throw Error("Invalid test cursor");
+          },
+          validateResult: (_room, result) => {
+            if (result.value !== "turn") throw Error("Invalid test result");
+          },
+        },
+        {
+          name: "recover-normal-turn",
+          run: () => ({ kind: "return", value: "recovered" }),
+          validateSave: () => {
+            throw Error("Unexpected recovery");
+          },
+          validateResult: () => {
+            throw Error("Unexpected recovery");
+          },
+        },
+      ],
+    };
+    const owner = createMatchTurn(registry);
+    const read = createBattleSaveReader(registry, battle, ids, (room) =>
+      readBattleRoom(room, f.content),
+    );
+    expect(owner.advance(battle)).toBe(true);
+    const saved = JSON.stringify(battle);
+    const restored = read(JSON.parse(saved));
+    expect(restored).toEqual(battle);
+    expect(owner.advance(restored)).toBe(false);
+    const prompt = restored.scheduler.prompt!;
+    expect(
+      resumeTriggerPrompt(
+        restored.scheduler,
+        restored.room,
+        registry,
+        prompt.actor,
+        {
+          id: prompt.id,
+          choice: "finish",
+        },
+      ),
+    ).toBe(true);
+    expect(owner.advance(restored)).toBe(true);
+    expect(restored.room.playerMarks[prompt.actor].FixtureAnswers).toBe(1);
+    expect(JSON.stringify(battle)).toBe(saved);
+
+    for (const corrupt of [
+      (room: BattleRoom) => {
+        room.currentPlayer = "unknown";
+      },
+      (room: BattleRoom) => {
+        room.phaseQueues[prompt.actor].index = -1;
+      },
+      (room: BattleRoom) => {
+        Object.assign(room.phaseQueues[prompt.actor].states[0], {
+          phase: "invalid",
+        });
+      },
+      (room: BattleRoom) => {
+        room.turnOrder = { stage: "extra", anchor: "unknown" };
+      },
+      (room: BattleRoom) => {
+        room.pileRandom.state = 0x100000000;
+      },
+      (room: BattleRoom) => {
+        delete room.wrappedCards![ids[0]];
+      },
+      (room: BattleRoom) => {
+        room.cardZones.draw.cards.push(ids[0]);
+      },
+      (room: BattleRoom) => {
+        room.cardZones.reserved.place = "table";
+      },
+      (room: BattleRoom) => {
+        delete room.faceUp[prompt.actor];
+      },
+      (room: BattleRoom) => {
+        room.generalCatalog[room.generalNames[prompt.actor][0]].lord = true;
+      },
+      (room: BattleRoom) => {
+        room.cardResources.cards[`physical:${ids[0]}`].isSlash = true;
+      },
+    ]) {
+      const invalid = JSON.parse(saved) as BattleHandoff;
+      corrupt(invalid.room);
+      expect(() => read(invalid)).toThrow(/Invalid/);
+    }
+  });
+
+  it("accepts the unequal queues left by an actual standalone phase change", () => {
+    const f = setup();
+    f.registry.stepBudget = 10000;
+    const battle = handoffMatchTurn(
+      f.prepared,
+      f.registry,
+      f.content.cards.map((card) => card.id),
+    );
+    const actor = battle.room.currentPlayer;
+    battle.room.phaseQueues[actor] = {
+      phases: ["play", "not-active"],
+      states: [
+        { phase: "play", finished: false },
+        { phase: "not-active", finished: false },
+      ],
+      index: 1,
+    };
+    battle.room.playerPhases[actor] = "play";
+    expect(
+      dispatchTriggerOperation(
+        battle.scheduler,
+        battle.room,
+        f.registry,
+        {
+          name: "change-phase",
+          data: { target: actor, from: "play", to: "not-active" },
+        },
+        actor,
+      ),
+    ).toBe(true);
+    const queue = battle.room.phaseQueues[actor];
+    expect(queue.phases).toEqual(["not-active"]);
+    expect(queue.states).toHaveLength(2);
+    expect(
+      readBattleRoom(JSON.parse(JSON.stringify(battle.room)), f.content)
+        .phaseQueues[actor],
+    ).toEqual(queue);
+  });
+
   it("consumes an actual prepared Room once, without dealing again or allocating scheduler IDs", () => {
     const f = setup(),
       room = f.prepared.room,
