@@ -78,3 +78,5 @@ The [internal battle save reader](../reviews/2026-12-07-match-battle-save-reader
 The [core BattleRoom decoder](../reviews/2026-12-08-match-battle-room-restore.md) validates a Room from the actual handoff and shares the v2 inventory checks. Package-owned state validation and complete scheduler codec coverage remain open for the enabled profile.
 
 The [turn root codecs](../reviews/2026-12-08-normal-turn-save.md) validate normal-turn and TurnBroken recovery cursors. TurnStart and the phase lifecycle still need their own handler codecs for the complete battle registry.
+
+The [TurnStart and phase lifecycle codecs](../reviews/2026-12-08-turn-phase-save.md) now validate those owners through the shared scheduler. Phase cleanup, remaining enabled child handlers and the public v3 entry point remain open.

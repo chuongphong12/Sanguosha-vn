@@ -2273,6 +2273,42 @@
       "checked_on": "2026-12-08",
       "author": null,
       "business_owner": null
+    },
+    {
+      "id": "web.turn-phase-save.turn-start.d23db72",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "d23db725402ea066c2a046e887791ce9c363e3a8",
+      "path": "src/game/hegemony/turn-start.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/d23db725402ea066c2a046e887791ce9c363e3a8/src/game/hegemony/turn-start.ts",
+      "locator": "createTurnStartOperations",
+      "checked_on": "2026-12-08",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.turn-phase-save.phase.d23db72",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "d23db725402ea066c2a046e887791ce9c363e3a8",
+      "path": "src/game/hegemony/phases.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/d23db725402ea066c2a046e887791ce9c363e3a8/src/game/hegemony/phases.ts",
+      "locator": "createPhaseOperations",
+      "checked_on": "2026-12-08",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.turn-phase-save.test.d23db72",
+      "kind": "test_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "d23db725402ea066c2a046e887791ce9c363e3a8",
+      "path": "tests/hegemony/turn-phase-save.test.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/d23db725402ea066c2a046e887791ce9c363e3a8/tests/hegemony/turn-phase-save.test.ts",
+      "locator": "TurnStart and phase-owner save codecs",
+      "checked_on": "2026-12-08",
+      "author": null,
+      "business_owner": null
     }
   ],
   "pages": [
@@ -2889,6 +2925,21 @@
       "source_ids": [
         "web.normal-turn-save.restore.bd16d8c",
         "web.normal-turn-save.test.bd16d8c"
+      ]
+    },
+    {
+      "path": "reviews/2026-12-08-turn-phase-save.md",
+      "status": "supported",
+      "reviewed_on": "2026-12-08",
+      "review_scope": "Internal TurnStart and phase-owner recovery with controlled child adapters",
+      "applies_to": {
+        "game_commit": "d23db725402ea066c2a046e887791ce9c363e3a8",
+        "native_commit": "ce4e62b31c4d1a65de79188be11ccdd4f0ac6f9f"
+      },
+      "source_ids": [
+        "web.turn-phase-save.turn-start.d23db72",
+        "web.turn-phase-save.phase.d23db72",
+        "web.turn-phase-save.test.d23db72"
       ]
     }
   ],
@@ -4666,6 +4717,33 @@
         "web.normal-turn-save.test.bd16d8c"
       ],
       "scope": "Internal save validation for normal turn and TurnBroken recovery roots"
+    },
+    {
+      "subject": "page:reviews/2026-12-08-turn-phase-save.md",
+      "predicate": "derived_from",
+      "object": "source:web.turn-phase-save.turn-start.d23db72",
+      "evidence": [
+        "web.turn-phase-save.turn-start.d23db72"
+      ],
+      "scope": "Internal TurnStart and phase-owner recovery with controlled child adapters"
+    },
+    {
+      "subject": "page:reviews/2026-12-08-turn-phase-save.md",
+      "predicate": "derived_from",
+      "object": "source:web.turn-phase-save.phase.d23db72",
+      "evidence": [
+        "web.turn-phase-save.phase.d23db72"
+      ],
+      "scope": "Internal TurnStart and phase-owner recovery with controlled child adapters"
+    },
+    {
+      "subject": "page:reviews/2026-12-08-turn-phase-save.md",
+      "predicate": "derived_from",
+      "object": "source:web.turn-phase-save.test.d23db72",
+      "evidence": [
+        "web.turn-phase-save.test.d23db72"
+      ],
+      "scope": "Internal TurnStart and phase-owner recovery with controlled child adapters"
     }
   ]
 }
