@@ -82,3 +82,5 @@ The [turn root codecs](../reviews/2026-12-08-normal-turn-save.md) validate norma
 The [TurnStart and phase lifecycle codecs](../reviews/2026-12-08-turn-phase-save.md) now validate those owners through the shared scheduler. Phase cleanup, remaining enabled child handlers and the public v3 entry point remain open.
 
 The [phase-end cleanup and mark sweep codecs](../reviews/2026-12-10-phase-end-save.md) cover the cleanup dispatcher, its rule, End owner and both mark sweeps. The Start and Changing cleanup owners and their package children remain open.
+
+The [Start and Changing cleanup codecs](../reviews/2026-12-10-phase-start-changing-save.md) now cover their owners and link to the package children. Real enabled-profile child codecs and public v3 recovery remain open.
