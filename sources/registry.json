@@ -2345,6 +2345,30 @@
       "checked_on": "2026-12-10",
       "author": null,
       "business_owner": null
+    },
+    {
+      "id": "web.phase-start-changing-save.cleanup.3c90c7a",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "3c90c7a3ed02bb6668d3655981936489fcfc38a0",
+      "path": "src/game/hegemony/phase-cleanup.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/3c90c7a3ed02bb6668d3655981936489fcfc38a0/src/game/hegemony/phase-cleanup.ts",
+      "locator": "createPhaseCleanupOperations",
+      "checked_on": "2026-12-10",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.phase-start-changing-save.test.3c90c7a",
+      "kind": "test_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "3c90c7a3ed02bb6668d3655981936489fcfc38a0",
+      "path": "tests/hegemony/phase-end-save.test.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/3c90c7a3ed02bb6668d3655981936489fcfc38a0/tests/hegemony/phase-end-save.test.ts",
+      "locator": "phase start and changing cleanup recovery",
+      "checked_on": "2026-12-10",
+      "author": null,
+      "business_owner": null
     }
   ],
   "pages": [
@@ -2991,6 +3015,20 @@
         "web.phase-end-save.cleanup.403ab9b",
         "web.phase-end-save.marks.403ab9b",
         "web.phase-end-save.test.403ab9b"
+      ]
+    },
+    {
+      "path": "reviews/2026-12-10-phase-start-changing-save.md",
+      "status": "supported",
+      "reviewed_on": "2026-12-10",
+      "review_scope": "Internal Start and Changing phase cleanup recovery with controlled package children",
+      "applies_to": {
+        "game_commit": "3c90c7a3ed02bb6668d3655981936489fcfc38a0",
+        "native_commit": "ce4e62b31c4d1a65de79188be11ccdd4f0ac6f9f"
+      },
+      "source_ids": [
+        "web.phase-start-changing-save.cleanup.3c90c7a",
+        "web.phase-start-changing-save.test.3c90c7a"
       ]
     }
   ],
@@ -4822,6 +4860,24 @@
         "web.phase-end-save.test.403ab9b"
       ],
       "scope": "Internal phase-end and mark sweep save validation with presentation-only notice children"
+    },
+    {
+      "subject": "page:reviews/2026-12-10-phase-start-changing-save.md",
+      "predicate": "derived_from",
+      "object": "source:web.phase-start-changing-save.cleanup.3c90c7a",
+      "evidence": [
+        "web.phase-start-changing-save.cleanup.3c90c7a"
+      ],
+      "scope": "Internal Start and Changing phase cleanup recovery with controlled package children"
+    },
+    {
+      "subject": "page:reviews/2026-12-10-phase-start-changing-save.md",
+      "predicate": "derived_from",
+      "object": "source:web.phase-start-changing-save.test.3c90c7a",
+      "evidence": [
+        "web.phase-start-changing-save.test.3c90c7a"
+      ],
+      "scope": "Internal Start and Changing phase cleanup recovery with controlled package children"
     }
   ]
 }
