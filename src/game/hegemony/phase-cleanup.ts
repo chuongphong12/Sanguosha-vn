@@ -16,8 +16,14 @@ import type {
   OperationHandler,
   OperationStep,
   TriggerData,
+  TriggerOccurrence,
   TriggerSkill,
 } from "./scheduler";
+import {
+  readLifecycleSaveChild,
+  savedFields,
+  validateLifecycleOperation,
+} from "./turn-phase-save";
 export type PhaseCleanupGame = GeneralGame &
   RoomLedgerGame & { playerPhases: Record<string, string> };
 export interface PhaseCleanupRules<
@@ -36,6 +42,47 @@ function history(game: PhaseCleanupGame, target: string, name: string) {
   else delete ledger[name];
 }
 const EVENTS = ["EventPhaseStart", "EventPhaseEnd", "EventPhaseChanging"];
+const CLEANUP_CHILDREN = {
+  EventPhaseStart: "phase-start-cleanup",
+  EventPhaseEnd: "phase-end-cleanup",
+  EventPhaseChanging: "phase-changing-cleanup",
+} as const;
+
+function readSavedCleanupRequest(
+  game: PhaseCleanupGame,
+  value: TriggerData,
+): {
+  event: keyof typeof CLEANUP_CHILDREN;
+  target: string | null;
+  data: TriggerData;
+} {
+  if (
+    !savedFields(value, "event", "target", "data") ||
+    (value.event !== "EventPhaseEnd" &&
+      value.event !== "EventPhaseStart" &&
+      value.event !== "EventPhaseChanging")
+  )
+    throw Error("Invalid saved phase cleanup request");
+  const target =
+    value.target === null ? null : ledgerPlayer(game, value.target);
+  const data = value.data;
+  if (value.event === "EventPhaseChanging" && target !== null) {
+    if (!savedFields(data, "from", "to"))
+      throw Error("Invalid saved phase change payload");
+    readPhase(data.from);
+    readPhase(data.to);
+  } else if (data !== null) throw Error("Invalid saved phase cleanup payload");
+  return { event: value.event, target, data };
+}
+
+function samePhaseCleanupData(expected: TriggerData, saved: TriggerData) {
+  return expected === null
+    ? saved === null
+    : savedFields(expected, "from", "to") &&
+        savedFields(saved, "from", "to") &&
+        saved.from === expected.from &&
+        saved.to === expected.to;
+}
 function input(game: PhaseCleanupGame, data: TriggerData) {
   if (
     !data ||
@@ -56,11 +103,51 @@ function input(game: PhaseCleanupGame, data: TriggerData) {
 export function createPhaseCleanupRule<
   G extends PhaseCleanupGame,
 >(): TriggerSkill<G> {
+  const id = "game-rule-phase-cleanup";
   return {
-    id: "game-rule-phase-cleanup",
+    id,
     events: EVENTS,
     priority: 0,
     rule: true,
+    validateSave: (game, frame, prompt, state) => {
+      const canonical = (candidate: TriggerOccurrence) =>
+        candidate.actor === null &&
+        candidate.owner === null &&
+        candidate.slot === null &&
+        candidate.target === frame.event.target &&
+        candidate.occurrence === "rule" &&
+        candidate.order === undefined;
+      if (
+        frame.candidates.some(
+          (candidate) => candidate.skill === id && !canonical(candidate),
+        )
+      )
+        throw Error("Invalid saved phase cleanup occurrence");
+      if (frame.selected?.skill !== id) return;
+      const expected = readSavedCleanupRequest(game, {
+        event: frame.event.name,
+        target: frame.event.target,
+        data: frame.event.data,
+      });
+      if (
+        frame.stage !== "effect" ||
+        (frame.continuation !== null && frame.continuation !== true) ||
+        !canonical(frame.selected)
+      )
+        throw Error("Invalid saved phase cleanup rule");
+      validateLifecycleOperation(
+        readLifecycleSaveChild(frame, prompt, state),
+        "phase-cleanup",
+        (value) => {
+          const child = readSavedCleanupRequest(game, value);
+          return (
+            child.event === expected.event &&
+            child.target === expected.target &&
+            samePhaseCleanupData(expected.data, child.data)
+          );
+        },
+      );
+    },
     effect: ({ event, operationChild }) =>
       operationChild
         ? { kind: "done", value: false }
@@ -126,6 +213,29 @@ export function createPhaseCleanupOperations<G extends PhaseCleanupGame>(
   }
   const root: OperationHandler<G> = {
     name: "phase-cleanup",
+    validateSave: (game, frame, _interruption, prompt, state) => {
+      const request = readSavedCleanupRequest(game, frame.operation.data);
+      const child = readLifecycleSaveChild(frame, prompt, state);
+      if (frame.continuation === null) {
+        input(game, frame.operation.data);
+        return;
+      }
+      if (frame.continuation !== true || request.target === null)
+        throw Error("Invalid saved phase cleanup handoff");
+      validateLifecycleOperation(
+        child,
+        CLEANUP_CHILDREN[request.event],
+        (value) =>
+          savedFields(value, "target", "data") &&
+          value.target === request.target &&
+          samePhaseCleanupData(request.data, value.data),
+      );
+    },
+    validateResult: (game, result) => {
+      readSavedCleanupRequest(game, result.operation.data);
+      if (result.value !== false)
+        throw Error("Invalid saved phase cleanup result");
+    },
     validate: (game, op) => {
       input(game, op.data);
     },
@@ -276,6 +386,78 @@ export function createPhaseCleanupOperations<G extends PhaseCleanupGame>(
   };
   const end: OperationHandler<G> = {
     name: "phase-end-cleanup",
+    validateSave: (game, frame, _interruption, prompt, state) => {
+      const target = endInput(game, frame.operation.data);
+      const child = readLifecycleSaveChild(frame, prompt, state);
+      const c = frame.continuation;
+      if (c === null) return;
+      if (
+        !savedFields(
+          c,
+          "target",
+          "data",
+          "stage",
+          "players",
+          "index",
+          "card",
+        ) ||
+        c.target !== target ||
+        c.data !== null ||
+        c.card !== null ||
+        !Array.isArray(c.players) ||
+        typeof c.index !== "number" ||
+        !Number.isSafeInteger(c.index)
+      )
+        throw Error("Invalid saved phase-end cursor");
+      const players = c.players;
+      if (c.stage === 3 || c.stage === 5) {
+        const order = deathOrder(game);
+        const expected =
+          c.stage === 5
+            ? order
+            : order.filter((seat) => players.includes(seat));
+        if (
+          c.index < 1 ||
+          c.index > players.length ||
+          players.length !== expected.length ||
+          !players.every((seat, index) => seat === expected[index]) ||
+          (c.stage === 3 &&
+            !allPlayers(game).every((seat) => players.includes(seat)))
+        )
+          throw Error("Invalid saved phase-end recipients");
+        const actor = expected[c.index - 1];
+        if (c.stage === 5) {
+          validateLifecycleOperation(
+            child,
+            "clear-player-marks",
+            (value) =>
+              savedFields(value, "target", "suffix") &&
+              value.target === actor &&
+              value.suffix === "-phase",
+          );
+        } else
+          validateEndNotice(child, {
+            kind: "mark",
+            target: actor,
+            name: "multi_kill_count",
+            type: "number",
+            value: 0,
+          });
+        return;
+      }
+      if ((c.stage !== 1 && c.stage !== 2) || c.index !== 0 || players.length)
+        throw Error("Invalid saved phase-end stage");
+      validateEndNotice(child, {
+        kind: "history",
+        target,
+        name: c.stage === 1 ? "." : "Analeptic",
+        times: c.stage === 1 ? 1 : 0,
+      });
+    },
+    validateResult: (game, result) => {
+      endInput(game, result.operation.data);
+      if (result.value !== null) throw Error("Invalid saved phase-end result");
+    },
     run: ({ game, operation, continuation }): OperationStep => {
       const c =
         continuation === null
@@ -345,6 +527,24 @@ export function createPhaseCleanupOperations<G extends PhaseCleanupGame>(
         }
     },
   };
+  function endInput(game: G, data: TriggerData) {
+    if (!savedFields(data, "target", "data") || data.data !== null)
+      throw Error("Invalid saved phase-end input");
+    const target = ledgerPlayer(game, data.target);
+    readPhase(game.playerPhases[target]);
+    return target;
+  }
+  function validateEndNotice(
+    child: ReturnType<typeof readLifecycleSaveChild>,
+    expected: PhaseStateNotice,
+  ) {
+    if (child.event) throw Error("Invalid saved phase-end notice");
+    if (child.operation) {
+      if (!rules.validateNoticeSave)
+        throw Error("Missing phase-end notice validator");
+      rules.validateNoticeSave(child.operation, expected);
+    }
+  }
   const start: OperationHandler<G> = {
     name: "phase-start-cleanup",
     run: ({ game, operation, continuation }): OperationStep => {

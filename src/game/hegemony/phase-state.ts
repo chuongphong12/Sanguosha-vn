@@ -6,6 +6,7 @@ import type {
   TriggerData,
   TriggerOperation,
 } from "./scheduler";
+import { readLifecycleSaveChild, savedFields } from "./turn-phase-save";
 export const LIMIT_METHODS = [
   "use",
   "response",
@@ -34,6 +35,11 @@ export type PhaseStateNotice =
   | { kind: "log"; target: string; name: "unset-drank" | "imperial-order" };
 export interface PhaseStateRules {
   notify: (notice: PhaseStateNotice) => TriggerOperation | null;
+  /** Pure mapping check. A saved mark sweep uses presentation-only notice children. */
+  validateNoticeSave?: (
+    operation: Readonly<TriggerOperation>,
+    notice: Readonly<PhaseStateNotice>,
+  ) => void;
 }
 export function ledgerPlayer(game: RoomLedgerGame, value: TriggerData): string {
   if (typeof value !== "string" || !game.seatOrder.includes(value))
@@ -114,6 +120,58 @@ export function createMarkCleanupOperations<G extends RoomLedgerGame>(
   }
   return [false, true].map((numericOnly) => ({
     name: numericOnly ? "clear-numeric-marks" : "clear-player-marks",
+    validateSave: (game, frame, _interruption, prompt, state) => {
+      const request = input(game, frame.operation.data);
+      if (!savedFields(frame.operation.data, "target", "suffix"))
+        throw Error("Invalid saved mark cleanup input");
+      const child = readLifecycleSaveChild(frame, prompt, state);
+      const c = frame.continuation;
+      if (c === null) return;
+      if (
+        child.event ||
+        !savedFields(c, "target", "suffix", "type", "names", "index") ||
+        c.target !== request.target ||
+        c.suffix !== request.suffix ||
+        (c.type !== 0 && (numericOnly || (c.type !== 1 && c.type !== 2))) ||
+        !Array.isArray(c.names) ||
+        typeof c.index !== "number" ||
+        !Number.isSafeInteger(c.index) ||
+        c.index < 1 ||
+        c.index > c.names.length
+      )
+        throw Error("Invalid saved mark cleanup cursor");
+      const names = c.names;
+      const ledgerNames = Object.keys(
+        markLedger(game, request.target, c.type),
+      ).sort();
+      if (
+        names.length !== ledgerNames.length ||
+        !names.every((name, index) => name === ledgerNames[index])
+      )
+        throw Error("Invalid saved mark order");
+      const name = names[c.index - 1];
+      if (typeof name !== "string" || !name.endsWith(request.suffix))
+        throw Error("Invalid saved mark name");
+      if (child.operation) {
+        if (!rules.validateNoticeSave)
+          throw Error("Missing mark cleanup notice validator");
+        rules.validateNoticeSave(child.operation, {
+          kind: "mark",
+          target: request.target,
+          name,
+          type: c.type === 0 ? "number" : c.type === 1 ? "int" : "string",
+          value: c.type === 0 ? 0 : [],
+        });
+      }
+    },
+    validateResult: (game, result) => {
+      input(game, result.operation.data);
+      if (
+        !savedFields(result.operation.data, "target", "suffix") ||
+        result.value !== null
+      )
+        throw Error("Invalid saved mark cleanup result");
+    },
     validate: (game, operation) => {
       const { target } = input(game, operation.data);
       for (let i = 0; i < (numericOnly ? 1 : 3); i++)
