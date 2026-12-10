@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "game": {
+    "repository": "https://github.com/chuongphong12/Sanguosha-vn.git",
+    "commit": "f40b6346a79ddc3e9a8537870b8bf44a4d1c629f",
+    "availability": "Internal match restore includes physical wrapper and RNG validation"
+  },
+  "native": {
+    "repository": "https://github.com/TamQuocSat-LangKhach/QSanguosha-QuocChien.git",
+    "commit": "ce4e62b31c4d1a65de79188be11ccdd4f0ac6f9f",
+    "release": "2.3.43-beta2"
+  },
+  "scope": "Room inventory restore prerequisite, with five regression cases. Aggregate v3 and playable release remain pending."
+}

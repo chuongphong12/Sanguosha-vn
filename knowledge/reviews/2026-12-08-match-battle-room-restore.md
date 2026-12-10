@@ -1,0 +1,9 @@
+# Core battle Room restore
+
+The internal battle save reader can use `readBattleRoom` to validate the Room storage created by the setup-to-battle handoff. The decoder verifies actors, living seats, turn state, phase ledgers, card locations, physical flags, startup notices and core Room records. General metadata and canonical physical-card classifications are checked against the trusted content. Version 2 and the new decoder share the existing card inventory, wrapper and RNG checks. [Source](https://github.com/chuongphong12/Sanguosha-vn/blob/bc6ea5e8ad6ce79e3fc4e790b1acebc3d12a8081/src/game/hegemony/match-battle-room.ts).
+
+A prepared Room passes through the real handoff and scheduler. A fixture turn root saves a pending decision, resumes it once after JSON recovery and leaves the original snapshot intact. A second regression drives the engine's standalone phase change and reloads the resulting unequal phase ledgers. The test suite also checks malformed Room state and altered catalogue entries. [Tests](https://github.com/chuongphong12/Sanguosha-vn/blob/bc6ea5e8ad6ce79e3fc4e790b1acebc3d12a8081/tests/hegemony/match-handoff.test.ts).
+
+The focused suite passed 97 tests. The full check passed 3,371 tests in 120 files, with typecheck and build passing and 42 existing lint warnings. GitNexus detected four affected paths and the changed-file fingerprints matched CodeGraph. Upstream resolution for the new reader was UNKNOWN. Source and CodeGraph showed its current test callers.
+
+The Room decoder accepts the `unknown` card-use reason produced by acquisition. The shared Room TypeScript interfaces still describe a narrower reason in some engine subsystems. Complete enabled-profile scheduler codecs, package-owned state validation and the public v3 entry point remain open. [Recovery specification](../specs/hegemony-match-v3-save.md).
