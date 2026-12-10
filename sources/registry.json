@@ -2309,6 +2309,42 @@
       "checked_on": "2026-12-08",
       "author": null,
       "business_owner": null
+    },
+    {
+      "id": "web.phase-end-save.cleanup.403ab9b",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "403ab9b9a6cb3342f821e2477f3c30b7531d7ba5",
+      "path": "src/game/hegemony/phase-cleanup.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/403ab9b9a6cb3342f821e2477f3c30b7531d7ba5/src/game/hegemony/phase-cleanup.ts",
+      "locator": "createPhaseCleanupOperations",
+      "checked_on": "2026-12-10",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.phase-end-save.marks.403ab9b",
+      "kind": "primary_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "403ab9b9a6cb3342f821e2477f3c30b7531d7ba5",
+      "path": "src/game/hegemony/phase-state.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/403ab9b9a6cb3342f821e2477f3c30b7531d7ba5/src/game/hegemony/phase-state.ts",
+      "locator": "createMarkCleanupOperations",
+      "checked_on": "2026-12-10",
+      "author": null,
+      "business_owner": null
+    },
+    {
+      "id": "web.phase-end-save.test.403ab9b",
+      "kind": "test_code",
+      "repository": "https://github.com/chuongphong12/Sanguosha-vn",
+      "revision": "403ab9b9a6cb3342f821e2477f3c30b7531d7ba5",
+      "path": "tests/hegemony/phase-end-save.test.ts",
+      "url": "https://github.com/chuongphong12/Sanguosha-vn/blob/403ab9b9a6cb3342f821e2477f3c30b7531d7ba5/tests/hegemony/phase-end-save.test.ts",
+      "locator": "phase-end cleanup and mark sweep recovery",
+      "checked_on": "2026-12-10",
+      "author": null,
+      "business_owner": null
     }
   ],
   "pages": [
@@ -2940,6 +2976,21 @@
         "web.turn-phase-save.turn-start.d23db72",
         "web.turn-phase-save.phase.d23db72",
         "web.turn-phase-save.test.d23db72"
+      ]
+    },
+    {
+      "path": "reviews/2026-12-10-phase-end-save.md",
+      "status": "supported",
+      "reviewed_on": "2026-12-10",
+      "review_scope": "Internal phase-end and mark sweep save validation with presentation-only notice children",
+      "applies_to": {
+        "game_commit": "403ab9b9a6cb3342f821e2477f3c30b7531d7ba5",
+        "native_commit": "ce4e62b31c4d1a65de79188be11ccdd4f0ac6f9f"
+      },
+      "source_ids": [
+        "web.phase-end-save.cleanup.403ab9b",
+        "web.phase-end-save.marks.403ab9b",
+        "web.phase-end-save.test.403ab9b"
       ]
     }
   ],
@@ -4744,6 +4795,33 @@
         "web.turn-phase-save.test.d23db72"
       ],
       "scope": "Internal TurnStart and phase-owner recovery with controlled child adapters"
+    },
+    {
+      "subject": "page:reviews/2026-12-10-phase-end-save.md",
+      "predicate": "derived_from",
+      "object": "source:web.phase-end-save.cleanup.403ab9b",
+      "evidence": [
+        "web.phase-end-save.cleanup.403ab9b"
+      ],
+      "scope": "Internal phase-end and mark sweep save validation with presentation-only notice children"
+    },
+    {
+      "subject": "page:reviews/2026-12-10-phase-end-save.md",
+      "predicate": "derived_from",
+      "object": "source:web.phase-end-save.marks.403ab9b",
+      "evidence": [
+        "web.phase-end-save.marks.403ab9b"
+      ],
+      "scope": "Internal phase-end and mark sweep save validation with presentation-only notice children"
+    },
+    {
+      "subject": "page:reviews/2026-12-10-phase-end-save.md",
+      "predicate": "derived_from",
+      "object": "source:web.phase-end-save.test.403ab9b",
+      "evidence": [
+        "web.phase-end-save.test.403ab9b"
+      ],
+      "scope": "Internal phase-end and mark sweep save validation with presentation-only notice children"
     }
   ]
 }

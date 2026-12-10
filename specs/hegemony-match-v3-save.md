@@ -80,3 +80,5 @@ The [core BattleRoom decoder](../reviews/2026-12-08-match-battle-room-restore.md
 The [turn root codecs](../reviews/2026-12-08-normal-turn-save.md) validate normal-turn and TurnBroken recovery cursors. TurnStart and the phase lifecycle still need their own handler codecs for the complete battle registry.
 
 The [TurnStart and phase lifecycle codecs](../reviews/2026-12-08-turn-phase-save.md) now validate those owners through the shared scheduler. Phase cleanup, remaining enabled child handlers and the public v3 entry point remain open.
+
+The [phase-end cleanup and mark sweep codecs](../reviews/2026-12-10-phase-end-save.md) cover the cleanup dispatcher, its rule, End owner and both mark sweeps. The Start and Changing cleanup owners and their package children remain open.

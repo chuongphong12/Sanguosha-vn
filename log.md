@@ -298,3 +298,7 @@ Recorded turn root validation and the scheduler recovery tests at game commit `b
 ## [2026-12-08] TurnStart and phase lifecycle save codecs
 
 Recorded the TurnStart and phase-owner codecs at game commit `d23db725402ea066c2a046e887791ce9c363e3a8`. The [checkpoint](reviews/2026-12-08-turn-phase-save.md) records the fixture boundaries, review and remaining enabled handlers.
+
+## [2026-12-10] Phase-end cleanup and mark sweep recovery
+
+Recorded the cleanup rule, End owner and mark sweeps at game commit `403ab9b9a6cb3342f821e2477f3c30b7531d7ba5`. The [checkpoint](reviews/2026-12-10-phase-end-save.md) records the scheduler recovery tests and remaining cleanup coverage.
